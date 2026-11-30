@@ -341,7 +341,7 @@ function vLogin(){
 function vLobby(){
   return `<main><div class="wait"><div class="pulse"></div><div class="big">${S.name} 조사원, 반가워요</div><div class="small">교수님이 시작하면 복습 퀴즈가 열려요 · 지금 ${S.srv?S.srv.people:0}명 들어옴</div></div></main>`;
 }
-function qzMedia(q){ const P='../새판_그림/퀴즈/'; if(!q.photo) return []; return q.photo2?[['사진 ㉠',P+q.photo],['사진 ㉡',P+q.photo2]]:[['사진',P+q.photo]]; }
+function qzMedia(q){ const P='../새판_그림/퀴즈/'; if(!q.photo) return []; return q.photo2?[['사진 ㉠',P+q.photo],['사진 ㉡',P+q.photo2]]:[[q.mlabel||'사진',P+q.photo]]; }
 function vQuiz(){
   const ph=S.srv.phase, i=ph.quiz.i, q=QUIZ[i], my=(S.srv.mine||{})['quiz'+i], stg=ph.quiz.stage;
   const lab='①②③④';
