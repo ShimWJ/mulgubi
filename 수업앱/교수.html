@@ -89,6 +89,22 @@ button{background:none;border:0;cursor:pointer}
 .st .sn span{font-size:18px;color:var(--faint);font-weight:700}
 .st .tr{height:8px;border-radius:4px;background:var(--soft);margin-top:8px;overflow:hidden}
 .st .tr i{display:block;height:100%;background:var(--blue)}
+.flow{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.flow span{padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--faint);font-size:14px;font-weight:700}
+.flow span.done{color:var(--sub)}
+.flow span.now{background:var(--blue);color:#fff}
+.sig{margin-top:18px;border:2px solid var(--blue);border-radius:18px;padding:18px 22px;background:var(--blue-soft)}
+.sig .sw{font-size:18px;font-weight:800;color:var(--ink)}
+.sig .sn{font-size:46px;font-weight:800;margin-top:2px}
+.sig .sn span{font-size:20px;color:var(--sub)}
+.sig .tr{height:10px;border-radius:5px;background:#fff;margin-top:8px;overflow:hidden}
+.sig .tr i{display:block;height:100%;background:var(--blue)}
+.sig .sh{margin-top:10px;font-size:16px;color:var(--sub);font-weight:700}
+.sig.go{border-color:var(--ok);background:#e7f6ee}
+.sig.go .tr i{background:var(--ok)}
+.sig.go .sh{color:var(--ok)}
+.btn.go{background:var(--ok);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(31,157,85,.45)}50%{box-shadow:0 0 0 10px rgba(31,157,85,0)}}
 .jcard{margin-top:24px;border:1px solid var(--line);border-radius:18px;padding:24px 26px}
 .jk{font-size:14px;font-weight:800;color:var(--amber)}
 .jq{font-size:26px;font-weight:800;line-height:1.4;margin-top:6px}
@@ -119,7 +135,7 @@ const GATES=STEPS.filter(s=>s.k==='gate');
 const STUDENT_URL=new URL('학생.html',location.href).href;
 
 async function set(patch){ const r=await api({a:'tset',pin:T.pin,patch}); if(r.ok){ T.d.phase=r.phase; draw(); } }
-async function load(){ if(!T.pin) return draw(); const r=await api({a:'tall',pin:T.pin}).catch(()=>null); if(r&&r.ok){ T.d=r; T.err=''; } else if(r&&r.err==='pin'){ T.pin=null; T.err='비밀번호가 달라요'; } draw(); }
+async function load(){ if(!T.pin) return draw(); const r=await api({a:'tall',pin:T.pin}).catch(()=>null); if(r&&r.ok){ T.d=r; T.err=''; } else if(r&&r.err==='pin'){ T.pin=null; T.err='비밀번호가 다름'; } draw(); }
 
 function distOf(qid, n){ // 보기별 사람 수
   const c=Array(n).fill(0); const d=(T.d.dists||{})[qid]||{};
@@ -157,7 +173,7 @@ function topBar(){
   <button class="small-btn" data-act="reset">초기화</button></div>`;
 }
 function vLobby(){
-  return `<div class="wrap"><div class="kick">물굽이 마을</div><div class="h">휴대폰으로 접속해 조사원 이름을 고르세요</div>
+  return `<div class="wrap"><div class="kick">물굽이 마을</div><div class="h">휴대폰으로 접속해 조사원 이름을 고를 것</div>
   <div class="join"><div id="qr"></div><div><div class="url">${STUDENT_URL}</div><div style="color:var(--sub);margin-top:8px;font-size:18px">접속 ${T.d.names.length}명</div></div></div>
   <div class="names">${T.d.names.map(n=>`<span>${n}</span>`).join('')}</div></div>
   <div class="ctrl"><span class="info">${T.d.phase.screen!=='lobby'?'학생 휴대폰은 지금 다른 단계에 있음':'학생 휴대폰: 대기실'}</span>${T.d.phase.screen!=='lobby'?'<button class="btn ghost" data-act="toLobby">대기실로 되돌리기</button>':''}<button class="btn" data-act="startQuiz">복습 퀴즈 시작</button></div>`;
@@ -173,9 +189,9 @@ function vQuiz(){
   const ph=T.d.phase.quiz, q=QUIZ[ph.i], stg=T.d.phase.screen==='quiz'?ph.stage:'q', n=(T.d.answered||{})['quiz'+ph.i]||0;
   this_opts=q.opts;
   const counts=distOf('quiz'+ph.i,q.opts.length), tot=counts.reduce((a,b)=>a+b,0)||1;
-  const ctrl=`<div class="ctrl"><span class="info">답 ${n} / ${T.d.names.length}명${T.d.phase.screen!=='quiz'?' · 학생 휴대폰은 퀴즈 화면이 아님':''}</span>
+  const ctrl=`<div class="ctrl"><span class="info">답 ${n} / ${T.d.names.length}명${stg==='q'&&n>0&&n>=T.d.names.length?' · 모두 답함 — 마감할 것':''}${T.d.phase.screen!=='quiz'?' · 학생 휴대폰은 퀴즈 화면이 아님':''}</span>
   <button class="btn ghost" data-act="qprev" ${ph.i===0&&stg==='q'?'disabled':''}>◀ 이전</button>
-  ${stg==='q'?`<button class="btn" data-act="qdist">마감</button>`:stg==='dist'?`<button class="btn" data-act="qwhy">정답</button>`:stg==='why'?`<button class="btn" data-act="qex">해설</button>`:ph.i<QUIZ.length-1?`<button class="btn" data-act="qnext">다음 문제 ▶</button>`:`<button class="btn" data-act="toStudy">연구로 ▶</button>`}</div>`;
+  ${stg==='q'?`<button class="btn ${n>0&&n>=T.d.names.length?'go':''}" data-act="qdist">마감</button>`:stg==='dist'?`<button class="btn" data-act="qwhy">정답</button>`:stg==='why'?`<button class="btn" data-act="qex">해설</button>`:ph.i<QUIZ.length-1?`<button class="btn" data-act="qnext">다음 문제 ▶</button>`:`<button class="btn" data-act="toStudy">연구로 ▶</button>`}</div>`;
   if(stg==='ex'&&q.ex) return vQuizEx(q, ph)+ctrl;
   const show=stg==='why'||stg==='ex';
   const opts=q.opts.map((o,k)=>`<div class="opt ${show&&k===q.ok?'ok':''}"><span class="n">${LAB[k]}</span><span>${o}</span>${stg!=='q'?`<span class="bar"><i style="width:${Math.round(counts[k]*200/tot)}px;background:${show&&k===q.ok?'var(--ok)':'var(--blue)'}"></i><b>${Math.round(counts[k]*100/tot)}%</b></span>`:''}</div>`).join('');
@@ -191,34 +207,41 @@ function chInfo(p){
 }
 function curCh(){ const o=T.d.phase.open; return o.r3?3:o.r2?2:1; }
 function stat(lab, n, N){ return `<div class="st"><div class="sl">${lab}</div><div class="sn">${n}<span> / ${N}</span></div><div class="tr"><i style="width:${N?n*100/N:0}%"></i></div></div>`; }
+function exDone(p){ const j=JUDGES.find(x=>x.part===p); return !!(j&&T.d.phase.open['ex_'+j.id]); }
+const FLOW=['연구 시작','선택 모으기','발표·다시 고르기','해설 보고 다음으로'];
 function vStudy(){
   const p=T.ch||curCh(), c=chInfo(p), open=T.d.phase.open[c.key], rev=T.d.phase.reveal, st=c.judge;
   const N=T.d.names.length, pos=T.d.pos||{}, P=T.d.names.map(n=>pos[n]);
   const atGate=P.filter(v=>v===c.gi).length, past=P.filter(v=>v>=c.nx).length;
   this_opts=st.opts;
   const c1=distOf('J1_'+st.id,st.opts.length), c2=distOf('J2_'+st.id,st.opts.length), n1=c1.reduce((a,b)=>a+b,0), n2=c2.reduce((a,b)=>a+b,0);
-  const hands=((T.d.hands||{})[st.id]||[]).filter(h=>T.d.names.includes(h)), why=T.showWhy[st.id], shown=rev[st.id];
-  const chips=`<div class="chips">${[1,2,3].map(k=>`<button class="${k===p?'on':''}" data-ch="${k}">${CHT[k][0].split(' · ')[0]}${T.d.phase.open['r'+k]?'':' (시작 전)'}</button>`).join('')}</div>`;
-  let body;
-  if(!open){
-    body=`<p class="lead">휴대폰에서 앞 단계를 마치고 기다리세요.</p><div class="stats">${stat('준비된 사람', atGate, N)}</div>`;
-  } else {
-    body=`<div class="stats">${stat('판단 문제에 답함', n1, N)}${stat(p<3?CHT[p][0].split(' · ')[0]+' 마침':'끝까지 마침', past, N)}</div>
-    <div class="jcard"><div class="jk">갈리는 판단</div><div class="jq">${st.q}</div>
-    ${!shown?`<p class="lead" style="margin-top:14px">답한 사람이 모이면 반 전체의 선택을 함께 봅니다.</p>`:
-    `<div class="sub2" style="margin-top:16px">처음 선택 — 답과 근거 조합 (${n1}명)</div>${comboBlock('J1_'+st.id, st, why)}
+  const hands=((T.d.hands||{})[st.id]||[]).filter(h=>T.d.names.includes(h)), shown=rev[st.id], ex=exDone(p);
+  const onStudy=T.d.phase.screen==='study', canStart=p===1||exDone(p-1);
+  const chips=`<div class="chips">${[1,2,3].map(k=>`<button class="${k===p?'on':''}" data-ch="${k}">${CHT[k][0].split(' · ')[0]}${exDone(k)?' ✓':T.d.phase.open['r'+k]?' (진행 중)':''}</button>`).join('')}</div>`;
+  const R=CHT[p][0].split(' · ')[0];
+  // 지금 단계: 0 시작 전, 1 선택 모으기, 2 발표·다시 고르기, 3 해설 뒤 다음으로
+  let k, cnt, what, act, label, hint, block='';
+  if(!onStudy){ k=0; cnt=null; what='학생 휴대폰이 아직 연구 화면이 아님'; act='data-act="toStudy"'; label='학생 휴대폰을 연구로'; hint='이 버튼을 먼저 누를 것'; }
+  else if(!open){ k=0; cnt=atGate; what=`${R}${p===2?'를':'을'} 시작할 준비가 된 사람`; act=`data-gate="${c.key}"`; label=`${R} 시작 ▶`;
+    if(!canStart){ block=`${CHT[p-1][0].split(' · ')[0]}의 해설을 먼저 열어야 함`; } hint=block||'모두 모이면 시작 버튼을 누를 것'; }
+  else if(!shown){ k=1; cnt=n1; what='판단을 제출하고 분포 공개를 기다리는 사람'; act=`data-rev="${st.id}"`; label='모두의 선택 보기 ▶'; hint='모두 모이면 분포를 공개할 것'; }
+  else if(!ex){ k=2; cnt=n2; what='발표를 듣고 다시 골라 확정한 사람'; act=`data-ex="${st.id}"`; label='해설 보기 ▶'; hint='모두 확정하면 해설을 열 것'; }
+  else { k=3; cnt=past; what=p<3?`${R}${p===2?'를':'을'} 끝까지 마친 사람`:'모든 연구를 끝까지 마친 사람'; act=p<3?`data-gate="r${p+1}"`:'data-tab="board"'; label=p<3?`${CHT[p+1][0].split(' · ')[0]} 시작 ▶`:'결과 보기 ▶'; hint=p<3?'모두 마치면 다음 연구를 시작할 것':'모두 마치면 결과를 볼 것'; }
+  const ready=cnt!==null&&N>0&&cnt>=N;
+  const flow=`<div class="flow">${FLOW.map((f,i)=>`<span class="${i<(onStudy&&open?k:0)?'done':''} ${i===(onStudy&&open?k:0)?'now':''}">${i+1} ${f}</span>`).join('')}</div>`;
+  const sig=`<div class="sig ${ready?'go':''}"><div class="sw">${what}</div>${cnt!==null?`<div class="sn">${cnt}<span> / ${N}명</span></div><div class="tr"><i style="width:${N?Math.min(100,cnt*100/N):0}%"></i></div>`:''}<div class="sh">${ready?'모두 모임 — 아래 초록 버튼을 누를 것':hint}</div></div>`;
+  let body='';
+  if(open){
+    body=`<div class="jcard"><div class="jk">갈리는 판단</div><div class="jq">${st.q}</div>
+    ${!shown?'':`<div class="sub2" style="margin-top:16px">처음 선택 — 답과 근거 조합 (${n1}명)</div>${comboBlock('J1_'+st.id, st, ex)}
     ${hands.length?`<div class="sub2" style="margin-top:18px">발표</div><div class="hands">${hands.map(h=>`<span>${h}</span>`).join('')}</div>`:''}
-    <p class="lead" style="margin-top:16px">발표를 듣고, 휴대폰에서 다시 고르거나 그대로 확정하세요. · 확정 ${n2} / ${N}명</p>
-    ${why&&n2?`<div class="sub2" style="margin-top:14px">확정한 선택 — 답과 근거 조합 (${n2}명)</div>${comboBlock('J2_'+st.id, st, true)}`:''}
-    ${why?`<div class="why"><b>정답 조합</b> (답과 근거가 함께 맞아야 정답)<div class="jans">${st.ok.map(i=>`<div>· ${st.opts[i]} + ${st.reasons.filter(r=>r.fit.includes(i)).map(r=>`"${r.t}"`).join(' 또는 ')}</div>`).join('')}</div><div style="margin-top:8px">${st.why}</div></div>`:''}`}
+    ${!ex?`<p class="lead" style="margin-top:16px">발표를 듣고 휴대폰에서 다시 고르거나 그대로 확정함.</p>`:''}
+    ${ex&&n2?`<div class="sub2" style="margin-top:14px">확정한 선택 — 답과 근거 조합 (${n2}명)</div>${comboBlock('J2_'+st.id, st, true)}`:''}
+    ${ex?`<div class="why"><b>정답 조합</b> (답과 근거가 함께 맞아야 정답)<div class="jans">${st.ok.map(i=>`<div>· ${st.opts[i]} + ${st.reasons.filter(r=>r.fit.includes(i)).map(r=>`"${r.t}"`).join(' 또는 ')}</div>`).join('')}</div><div style="margin-top:8px">${st.why}</div></div>`:''}`}
     </div>`;
   }
-  const nextBtn=p<3?`<button class="btn ${open?'':'ghost'}" data-gate="r${p+1}" ${open?'':'disabled'}>${CHT[p+1][0].split(' · ')[0]} 시작 ▶</button>`:`<button class="btn" data-tab="board">결과 ▶</button>`;
-  const ctrl=`<div class="ctrl"><span class="info">${T.d.phase.screen!=='study'?'학생 휴대폰은 연구 화면이 아님':''}</span>
-  ${T.d.phase.screen!=='study'?'<button class="btn" data-act="toStudy">학생 휴대폰을 연구로</button>':''}
-  ${!open?`<button class="btn" data-gate="${c.key}">${CHT[p][0].split(' · ')[0]} 시작</button>`:
-   `${!shown?`<button class="btn" data-rev="${st.id}">모두의 선택 보기</button>`:`<button class="btn ghost" data-why="${st.id}">${why?'해설 닫기':'해설'}</button>`}${nextBtn}`}</div>`;
-  return `<div class="wrap">${chips}<div class="kick">${CHT[p][0]}</div><div class="h">${CHT[p][1]}</div>${body}</div>`+ctrl;
+  const ctrl=`<div class="ctrl"><span class="info">${R} · 지금 단계: ${onStudy&&open?FLOW[k]:FLOW[0]}</span><button class="btn ${ready?'go':''}" ${act} ${block?'disabled':''}>${label}</button></div>`;
+  return `<div class="wrap">${chips}<div class="kick">${CHT[p][0]}</div><div class="h">${CHT[p][1]}</div>${flow}${sig}${body}</div>`+ctrl;
 }
 function vBoard(){
   const b=T.d.board.map(r=>({...r,tot:r.quiz+(r.study||0)})).sort((a,c)=>c.tot-a.tot);
@@ -231,15 +254,15 @@ function draw(){
   const qr=document.getElementById('qr'); if(qr&&window.QRCode){ new QRCode(qr,{text:STUDENT_URL,width:220,height:220}); }
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-act],[data-tab],[data-gate],[data-rev],[data-why],[data-ch]'); if(!t||t.disabled) return;
+  const t=e.target.closest('[data-act],[data-tab],[data-gate],[data-rev],[data-ex],[data-ch]'); if(!t||t.disabled) return;
   const a=t.dataset.act, ph=T.d&&T.d.phase;
   if(a==='pin'){ T.pin=document.getElementById('pin').value; try{sessionStorage.setItem('mulgubi_pin',T.pin)}catch(e){} return load(); }
   if(t.dataset.tab){ T.view=t.dataset.tab; return draw(); }
   if(t.dataset.ch){ T.ch=+t.dataset.ch; return draw(); }
   if(t.dataset.gate){ const k=t.dataset.gate; T.ch=+k.slice(1); return set({open:{[k]:true}}); }
   if(t.dataset.rev){ return set({reveal:{[t.dataset.rev]:true}}); }
-  if(t.dataset.why){ T.showWhy[t.dataset.why]=!T.showWhy[t.dataset.why]; return draw(); }
-  if(a==='reset'){ if(confirm('참가자·답·점수를 모두 지울까요? 되돌릴 수 없어요.')){ T.ch=null; T.showWhy={}; set({reset:'all'}); } return; }
+  if(t.dataset.ex){ return set({open:{['ex_'+t.dataset.ex]:true}}); }
+  if(a==='reset'){ if(confirm('참가자·답·점수를 모두 지움. 되돌릴 수 없음. 계속하는가?')){ T.ch=null; T.showWhy={}; set({reset:'all'}); } return; }
   if(a==='toLobby'){ T.view='lobby'; return set({screen:'lobby'}); }
   if(a==='startQuiz'){ T.view='quiz'; return set({screen:'quiz',quiz:{i:0,stage:'q'}}); }
   if(a==='qdist') return set({quiz:{stage:'dist'},reveal:{['quiz'+ph.quiz.i]:true}});

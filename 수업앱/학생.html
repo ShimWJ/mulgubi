@@ -146,9 +146,9 @@ function cardBtns(st){ const w=st.mine2!==undefined?`<button class="cardbtn" dat
 
 function vIntro(){
   return `<main><div class="pad" style="padding-top:48px"><div class="kicker">자연지리학 15주차</div><div class="h1" style="font-size:28px">물굽이 마을 조사원</div>
-  <div class="body">오늘 당신은 자연지리 조사원이에요. 물굽이 마을에서 연구의 한 바퀴를 돕니다.</div>
+  <div class="body">오늘 당신은 자연지리 조사원임. 물굽이 마을에서 연구의 한 바퀴를 직접 해 봄.</div>
   <div class="steps"><div class="stp">연구 1 · 야외 답사 — 관찰하고 가설 세우기</div><div class="stp">연구 2 · 현장 조사 — 측정하고 검증하기</div><div class="stp">연구 3 · 의사결정 — 불확실성 속에서 판단하기</div></div>
-  <div class="body" style="color:var(--sub);font-size:14px">알아낸 것은 <b>야장</b>(답사 수첩)에 "확인한 것 · 가설 · 아직 모르는 것"으로 쌓여요. 마지막 임무에서 이 야장이 근거가 됩니다.</div></div></main>
+  <div class="body" style="color:var(--sub);font-size:14px">알아낸 것은 <b>야장</b>(답사 수첩)에 "확인한 것 · 가설 · 아직 모르는 것"으로 쌓임. 마지막 임무에서 이 야장이 근거가 됨.</div></div></main>
   <div class="bar">${S.online?'':'<button class="btn ghost" data-act="only1">연구 1만</button><button class="btn ghost" data-act="only2">연구 2만</button>'}<button class="btn" data-act="next">시작하기</button></div>`;
 }
 function taskBox(){ return `<div class="notice" style="background:var(--blue-soft);color:var(--ink)"><b>큰 질문</b> ${TASK3.big}<br>${TASK3.subs.map((s,i)=>`${'①②③'[i]} ${s}`).join('<br>')}</div>`; }
@@ -156,8 +156,8 @@ function vSurvey(st){
   const all=SV.every(p=>S.sv.has(p.id));
   const pins=SV.flatMap(p=>p.pins.map(([x,y])=>`<button data-sv="${p.id}" style="position:absolute;left:${x/16}%;top:${y/13.95}%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;font-weight:800;font-size:16px;border:3px solid ${S.sv.has(p.id)?'#2f6bff':'#1d1f22'};background:${S.sv.has(p.id)?'#2f6bff':'#fff'};color:${S.sv.has(p.id)?'#fff':'#1d1f22'}">${p.id}</button>`)).join('');
   return topBar()+`<main><div style="position:relative"><img src="${M}town_survey.jpg?v=4" alt="조사 지점" style="display:block;width:100%">${pins}</div>
-  <div class="pad"><div class="kicker">현장 조사 · ${S.sv.size} / ${SV.length}곳</div><div class="h1">네 곳을 모두 조사하세요</div>
-  <div class="body" style="font-size:15px;color:var(--sub)">A~D를 누르면 사진과 측정값이 나와요. 조사한 결과는 야장의 "확인한 것"에 적히고, 질문을 풀 때 "내 조사" 버튼으로 다시 볼 수 있어요.</div>
+  <div class="pad"><div class="kicker">현장 조사 · ${S.sv.size} / ${SV.length}곳</div><div class="h1">네 곳을 모두 조사할 것</div>
+  <div class="body" style="font-size:15px;color:var(--sub)">A~D를 누르면 사진과 측정값이 나옴. 조사한 결과는 야장의 "확인한 것"에 적히고, 질문을 풀 때 "내 조사" 버튼으로 다시 볼 수 있음.</div>
   ${taskBox()}
   <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">${SV.map(p=>`<button class="opt ${S.sv.has(p.id)?'sel':''}" data-sv="${p.id}">${S.sv.has(p.id)?'✓ ':''}${p.name}</button>`).join('')}</div></div></main>
   <div class="bar">${BACK()}<button class="btn" data-act="next" ${all?'':'disabled'}>${all?'조사 마치기':`조사 마치기 (${SV.length-S.sv.size}곳 남음)`}</button></div>`;
@@ -169,7 +169,7 @@ function svSheet(id){
 }
 function mySurveySheet(ids){
   const list=SV.filter(p=>!ids||ids.includes(p.id));
-  return `<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div><h3>내 조사</h3>${list.map(p=>`<div style="margin-top:18px;font-weight:800">${p.name}</div>${S.sv.has(p.id)?svCard(p):'<div class="body" style="color:var(--faint)">아직 조사하지 않았어요</div>'}`).join('')}</div>`;
+  return `<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div><h3>내 조사</h3>${list.map(p=>`<div style="margin-top:18px;font-weight:800">${p.name}</div>${S.sv.has(p.id)?svCard(p):'<div class="body" style="color:var(--faint)">아직 조사하지 않음</div>'}`).join('')}</div>`;
 }
 function taskSheet(){ return `<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div><h3>마을 회의의 의뢰</h3>${taskBox()}</div>`; }
 const STOPN=['㉮','㉯','㉰'];
@@ -179,21 +179,21 @@ function vPredict(st){
   const v=S.pred;
   return topBar()+`<main>${mediaBlock(st.media)}<div class="pad"><div class="kicker">출발 전 · 점수 없음</div><div class="q">${st.q}</div>
   <div class="opts">${st.opts.map((o,i)=>`<button class="opt ${v===i?'sel':''}" data-pred="${i}">${o}</button>`).join('')}</div>
-  <div class="tapnote">이 예측은 야장의 "가설" 칸에 적혀요. 답사를 마친 뒤 다시 비교해요.</div></div></main>
+  <div class="tapnote">이 예측은 야장의 "가설" 칸에 적힘. 답사를 마친 뒤 다시 비교함.</div></div></main>
   <div class="bar">${BACK()}<button class="btn" data-act="next" ${v===undefined?'disabled':''}>산길 걷기 시작</button></div>`;
 }
 function vStop(st){
   S.visited=S.visited||[]; if(!S.visited.includes(st.at)){ S.visited.push(st.at); st.notes.forEach(noteAdd); }
   const ch=(S.checks=S.checks||{})[st.at]||[];
-  const check=st.check?`<div class="sublabel">이 비탈에서 보이는 것을 모두 체크하세요 (없으면 체크하지 않음)</div><div class="opts">${st.check.map((c,i)=>`<button class="opt ${ch.includes(i)?'sel':''}" data-chk="${i}">${ch.includes(i)?'☑':'☐'} ${c}</button>`).join('')}</div>`:'';
+  const check=st.check?`<div class="sublabel">이 비탈에서 보이는 것을 모두 체크할 것 (없으면 체크하지 않음)</div><div class="opts">${st.check.map((c,i)=>`<button class="opt ${ch.includes(i)?'sel':''}" data-chk="${i}">${ch.includes(i)?'☑':'☐'} ${c}</button>`).join('')}</div>`:'';
   return topBar()+`<main>${routeBar(st.at)}<div class="pad"><div class="kicker">정거장 ${STOPN[st.at]}</div><div class="h1">${st.title}</div>${stopCard(st)}${check}
-  <div class="tapnote" style="margin-top:12px">관찰과 측정값은 야장 "확인한 것"에 적혔어요.</div></div></main>
+  <div class="tapnote" style="margin-top:12px">관찰과 측정값은 야장 "확인한 것"에 적힘.</div></div></main>
   <div class="bar">${BACK()}<button class="btn" data-act="next">${st.at<2?'기록 마치기':'점검 마치기'}</button></div>`;
 }
 function myWalkSheet(){
   const stops=STEPS.filter(s=>s.k==='stop'&&(S.visited||[]).includes(s.at));
   const pr=S.pred!==undefined?`<div class="notice">출발 전 예측: <b>${STEPS.find(s=>s.k==='predict').opts[S.pred]}</b></div>`:'';
-  return `<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div><h3>내 답사 기록</h3>${pr}${stops.map(s=>`<div style="margin-top:18px;font-weight:800">정거장 ${STOPN[s.at]} · ${s.title.split('—')[1]||''}</div>${stopCard(s)}`).join('')||'<div class="body">아직 기록이 없어요</div>'}</div>`;
+  return `<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div><h3>내 답사 기록</h3>${pr}${stops.map(s=>`<div style="margin-top:18px;font-weight:800">정거장 ${STOPN[s.at]} · ${s.title.split('—')[1]||''}</div>${stopCard(s)}`).join('')||'<div class="body">아직 기록 없음</div>'}</div>`;
 }
 function vSit(st){
   return topBar()+`<main>${mediaBlock(st.media)}<div class="pad"><div class="kicker">${st.kicker}</div><div class="h1">${st.title}</div><div class="body">${st.text}</div>${st.task?taskBox():''}${st.html||''}</div></main>
@@ -204,10 +204,10 @@ function vAlert(st){
 }
 function vGate(st){
   const done=S.gateOpen[S.i];
-  return topBar()+`<main><div class="wait"><div class="pulse"></div><div class="big">${st.label} 준비 완료</div><div class="small">교수님이 ${st.label}을(를) 열면 시작해요</div>${S.online?'':`<button class="demo-in" data-act="open">시연: 교수님이 ${st.label} 열기</button>`}</div></main>`;
+  return topBar()+`<main><div class="wait"><div class="pulse"></div><div class="big">${st.label} 준비 완료</div><div class="small">교수님이 ${st.label}을(를) 열면 시작함</div>${S.online?'':`<button class="demo-in" data-act="open">시연: 교수님이 ${st.label} 열기</button>`}</div></main>`;
 }
 function vNotes(st){
-  return topBar()+`<main><div class="pad"><div class="kicker">야장에 기록했어요</div><div class="h1">${PARTS[st.part].name}에서 알아낸 것</div>
+  return topBar()+`<main><div class="pad"><div class="kicker">야장에 기록함</div><div class="h1">${PARTS[st.part].name}에서 알아낸 것</div>
   <div class="notes">${[0,1,2].map(k=>{const it=dynNotes(st).filter(a=>a[0]===k); return it.length?`<div class="nsec"><div class="nh c${k}">${NOTE_KIND[k]}</div><ul>${it.map(a=>`<li>${a[1]}</li>`).join('')}</ul></div>`:'';}).join('')}</div></div></main>
   <div class="bar">${BACK()}<button class="btn" data-act="next">다음</button></div>`;
 }
@@ -220,11 +220,11 @@ function vQ(st){
   const a=S.ans[st.id]||{}; let body='', ready=false;
   if(st.type==='num'){ body=`<div class="num"><input id="numin" inputmode="decimal" value="${a.v??''}" placeholder="숫자"><span>${st.unit}</span></div>`; ready=a.v!==undefined&&a.v!==''; }
   if(st.type==='choice'){ body=`<div class="opts">${st.opts.map((o,i)=>`<button class="opt ${a.v===i?'sel':''}" data-pick="${i}">${o}</button>`).join('')}</div>`; ready=a.v!==undefined; }
-  if(st.type==='tap'){ body=`<div class="tapwrap" id="tapwrap"><img src="${st.img}" alt="지도" id="tapimg" style="aspect-ratio:${st.vb[2]}/${st.vb[3]}">${a.v?`<i class="tapmark" style="left:${a.fx*100}%;top:${a.fy*100}%"></i>`:''}</div><div class="tapnote">${a.v?'다시 누르면 옮겨져요':'그림을 눌러 표시하세요'}</div>`; ready=!!a.v; }
+  if(st.type==='tap'){ body=`<div class="tapwrap" id="tapwrap"><img src="${st.img}" alt="지도" id="tapimg" style="aspect-ratio:${st.vb[2]}/${st.vb[3]}">${a.v?`<i class="tapmark" style="left:${a.fx*100}%;top:${a.fy*100}%"></i>`:''}</div><div class="tapnote">${a.v?'다시 누르면 옮겨짐':'그림을 눌러 표시할 것'}</div>`; ready=!!a.v; }
   if(st.type==='cls'){ const v=a.v||[]; body=`<div class="cls">${st.items.map((it,j)=>`<div class="clsrow"><div class="s">${it.s}</div><div class="chips">${NOTE_KIND.map((k,c)=>`<button class="chip c${c} ${v[j]===c?'sel':''}" data-cls="${j}:${c}">${k}</button>`).join('')}</div></div>`).join('')}</div>`; ready=v.filter(x=>x!==undefined).length===st.items.length; }
-  if(st.type==='order'){ const v=a.v||[]; body=`<div class="tapnote">누른 순서대로 번호가 붙어요. 다시 누르면 빠져요. (${v.length}/4)</div><div class="rank">${st.cards5.map((c,i)=>{const p=v.indexOf(i); return `<button class="rk ${p>=0?'set':''}" data-ord="${i}"><span class="n">${p>=0?p+1:''}</span>${c}</button>`;}).join('')}</div>`; ready=v.length===4; }
+  if(st.type==='order'){ const v=a.v||[]; body=`<div class="tapnote">누른 순서대로 번호가 붙음. 다시 누르면 빠짐. (${v.length}/4)</div><div class="rank">${st.cards5.map((c,i)=>{const p=v.indexOf(i); return `<button class="rk ${p>=0?'set':''}" data-ord="${i}"><span class="n">${p>=0?p+1:''}</span>${c}</button>`;}).join('')}</div>`; ready=v.length===4; }
   if(st.type==='revise'){ const pj=S.judge.b4, pr=STEPS.find(s=>s.k==='predict'); body=`<div class="notice">출발 전 예측: <b>${S.pred!==undefined?pr.opts[S.pred]:'—'}</b> · 지금 판단: <b>${pj&&pj.v!==null?STEPS.find(s=>s.id==='b4').opts[pj.v]:'—'}</b></div><div class="opts">${st.opts.map((o,i)=>`<button class="opt ${a.v===i?'sel':''}" data-pick="${i}">${o.t}</button>`).join('')}</div>`; ready=a.v!==undefined; }
-  if(st.type==='multi'){ const v=a.v||[]; body=`<div class="tapnote">${st.pick}개를 고르세요 (${v.length}/${st.pick})</div><div class="opts">${st.opts.map((o,i)=>`<button class="opt ${v.includes(i)?'sel':''}" data-mpick="${i}">${o}</button>`).join('')}</div>`; ready=v.length===st.pick; }
+  if(st.type==='multi'){ const v=a.v||[]; body=`<div class="tapnote">${st.pick}개를 고를 것 (${v.length}/${st.pick})</div><div class="opts">${st.opts.map((o,i)=>`<button class="opt ${v.includes(i)?'sel':''}" data-mpick="${i}">${o}</button>`).join('')}</div>`; ready=v.length===st.pick; }
   if(st.type==='evid'){ body=`<div class="opts">${S.notes.map((n,i)=>`<button class="opt ${a.v===i?'sel':''}" data-pick="${i}"><span class="badge" style="margin-right:6px">${NOTE_KIND[n[0]]}</span>${n[1]}</button>`).join('')}</div>`; ready=a.v!==undefined; }
   if(st.type==='judge') return vJudge(st);
   return topBar()+`<main>${mediaBlock(st.media,st.html)}<div class="pad">${qHead(st)}${body}${cardBtns(st)}</div></main>
@@ -240,21 +240,21 @@ function vJudge(st){
   let extra='', bar='';
   const ready=(st.rank?j.order.length===st.opts.length:j.v!==null)&&j.r!==null;
   if(j.phase==='first'||j.phase==='again'){ bar=`${j.phase==='first'?BACK():''}<button class="btn" data-act="jsubmit" ${ready?'':'disabled'}>${j.phase==='again'?'다시 고른 답으로 확정':'제출'}</button>`;
-    if(j.phase==='again') extra=`<div class="notice">발표를 듣고 생각이 바뀌었다면 지금 다시 고르세요. 점수는 이 답으로 매겨요.</div>`; }
-  if(j.phase==='wait'){ extra=`<div class="notice">제출했어요. 교수님이 반 전체의 선택을 공개하면 발표를 듣고 <b>한 번 다시 고를 수 있어요</b>.</div>`; bar=`${S.online?'':'<button class="btn ghost demo-bar" data-act="dist">시연: 분포 공개</button>'}<button class="btn" disabled>분포 공개를 기다려요</button>`; }
+    if(j.phase==='again') extra=`<div class="notice">발표를 듣고 생각이 바뀌었다면 지금 다시 고를 것. 점수는 이 답으로 매김.</div>`; }
+  if(j.phase==='wait'){ extra=`<div class="notice">제출함. 교수님이 반 전체의 선택을 공개하면 발표를 듣고 <b>한 번 다시 고를 수 있음</b>.</div>`; bar=`${S.online?'':'<button class="btn ghost demo-bar" data-act="dist">시연: 분포 공개</button>'}<button class="btn" disabled>분포 공개를 기다리는 중</button>`; }
   if(j.phase==='dist'){ const mine=st.rank?j.order[0]:j.v, pc=distPct(st);
     extra=`<div class="sublabel">반 전체의 선택 — 답과 근거 조합 (처음 답${pc.n?` · ${pc.n}명`:''})</div><div class="dist">${st.opts.map((o,i)=>`<div class="dr ${i===mine?'mine':''}"><div class="l"><span>${o}${i===mine?' · 나':''}</span><span>${pc.p[i]}%</span></div><div class="t"><i style="width:${pc.p[i]}%"></i></div>${pc.c[i].some(x=>x)?`<div class="rs">${pc.c[i].map((k,r)=>[k,r]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(([k,r])=>`<div class="rr ${i===mine&&r===j.r?'mine':''}"><span>└ ${st.reasons[r].t}${i===mine&&r===j.r?' · 나':''}</span><span>${pc.n?k+'명':k+'%'}</span></div>`).join('')}</div>`:''}</div>`).join('')}</div>
-    <div class="notice">같은 답이라도 근거가 다를 수 있어요. 나와 답이 다른 사람, 답은 같지만 근거가 다른 사람의 발표를 들어 보세요.</div>
-    <button class="btn ${S.hand&&S.hand[st.id]?'ghost':''}" data-act="hand" style="width:100%;margin-top:10px" ${S.hand&&S.hand[st.id]?'disabled':''}>${S.hand&&S.hand[st.id]?'✋ 손들었어요':'✋ 발표할게요'}</button>`;
+    <div class="notice">같은 답이라도 근거가 다를 수 있음. 나와 답이 다른 사람, 답은 같지만 근거가 다른 사람의 발표를 들어 볼 것.</div>
+    <button class="btn ${S.hand&&S.hand[st.id]?'ghost':''}" data-act="hand" style="width:100%;margin-top:10px" ${S.hand&&S.hand[st.id]?'disabled':''}>${S.hand&&S.hand[st.id]?'✋ 손듦':'✋ 발표하기'}</button>`;
     bar=`<button class="btn ghost" data-act="jagain">다시 고르기</button><button class="btn" data-act="jkeep">이대로 확정</button>`; }
-  if(j.phase==='final'){ bar=`${BACK()}<button class="btn" data-act="next">다음</button>`; extra=`<div class="notice">확정했어요. 정답과 해설은 모든 조사가 끝난 뒤 결과 화면에서 한꺼번에 보여 줘요.</div>`; }
+  if(j.phase==='final'){ bar=`${BACK()}<button class="btn" data-act="next">다음</button>`; extra=`<div class="notice">확정함. 정답과 해설은 모든 조사가 끝난 뒤 결과 화면에서 한꺼번에 보여 줌.</div>`; }
   return topBar()+`<main>${mediaBlock(st.media,st.html)}<div class="pad">${qHead(st)}${extra}${choose}${reasons}${cardBtns(st)}</div></main><div class="bar">${bar}</div>`;
 }
 function vSynth(){
   const items=['사진만 보고 가장 위험해 보이는 비탈을 먼저 골랐다','㉮의 틈 폭을 며칠 간격으로 다시 재자고 했다','옛 지도와 오늘 지도를 겹쳐 1년에 몇 m인지 쟀다','"초승달 연못은 옛 굽이다"를 강자갈층 증거로 뒷받침했지만 잘린 시기는 모른다고 적었다'];
   const stepsN=['관찰과 질문','가설','실험과 측정','이론(반복 검증)'];
   const v=(S.ans.synth||{}).v||[];
-  return topBar()+`<main><div class="media"><img src="${C}card_과학적방법.png" alt="과학적 방법" data-zoom></div><div class="pad"><div class="kicker">종합 · 점수 없음</div><div class="h1">오늘 한 일은 연구의 어느 단계였나요?</div>
+  return topBar()+`<main><div class="media"><img src="${C}card_과학적방법.png" alt="과학적 방법" data-zoom></div><div class="pad"><div class="kicker">종합 · 점수 없음</div><div class="h1">오늘 한 일은 연구의 어느 단계였는가?</div>
   <div class="cls">${items.map((it,j)=>`<div class="clsrow"><div class="s">${it}</div><div class="chips" style="flex-wrap:wrap">${stepsN.map((k,c)=>`<button class="chip ${v[j]===c?'sel c0':''}" style="flex:0 0 calc(50% - 3px)" data-syn="${j}:${c}">${k}</button>`).join('')}</div></div>`).join('')}</div></div></main>
   <div class="bar">${BACK()}<button class="btn" data-act="next">결과 보기</button></div>`;
 }
@@ -333,22 +333,22 @@ function quizScore(){ let s=0,streak=0; const m=(S.srv&&S.srv.mine)||{}; QUIZ.fo
 function vLogin(){
   const c=S.cand;
   return `<main><div class="wait" style="justify-content:flex-start;padding-top:70px"><div class="kicker">자연지리학 15주차 · 물굽이 마을</div><div class="big" style="margin-top:6px">조사원 이름 정하기</div>
-  <div class="small">버튼을 눌러 마음에 드는 이름이 나올 때까지 바꿔 보세요. 실명은 쓰지 않아요.</div>
+  <div class="small">버튼을 눌러 마음에 드는 이름이 나올 때까지 바꿀 수 있음. 실명은 쓰지 않음.</div>
   <div style="margin-top:34px;font-size:30px;font-weight:800;letter-spacing:-.02em;min-height:44px">${c||'…'}</div>
   ${S.loginMsg?`<div class="notice" style="margin-top:14px">${S.loginMsg}</div>`:''}
   <div style="display:flex;gap:10px;margin-top:28px;width:100%"><button class="btn ghost" data-act="rand" style="flex:1">🎲 다른 이름</button><button class="btn" data-act="claim" ${c?'':'disabled'} style="flex:1.4">이 이름으로 시작</button></div></div></main>`;
 }
 function vLobby(){
-  return `<main><div class="wait"><div class="pulse"></div><div class="big">${S.name} 조사원, 반가워요</div><div class="small">교수님이 시작하면 복습 퀴즈가 열려요 · 지금 ${S.srv?S.srv.people:0}명 들어옴</div></div></main>`;
+  return `<main><div class="wait"><div class="pulse"></div><div class="big">${S.name} 조사원 입장 완료</div><div class="small">교수님이 시작하면 복습 퀴즈가 열림 · 지금 ${S.srv?S.srv.people:0}명 들어옴</div></div></main>`;
 }
 function qzMedia(q){ const P='../새판_그림/퀴즈/'; if(!q.photo) return []; return q.photo2?[['사진 ㉠',P+q.photo],['사진 ㉡',P+q.photo2]]:[[q.mlabel||'사진',P+q.photo]]; }
 function vQuiz(){
   const ph=S.srv.phase, i=ph.quiz.i, q=QUIZ[i], my=(S.srv.mine||{})['quiz'+i], stg=ph.quiz.stage;
   const lab='①②③④';
   let res='';
-  if(stg==='q') res=my!==undefined?`<div class="notice">제출했어요. 교수님이 마감하기 전까지 바꿀 수 있어요.</div>`:'';
-  else if(stg==='dist') res=`<div class="notice">마감했어요. 화면에서 반 전체의 선택을 보고 있어요.</div>`;
-  else res=my===q.ok?`<div class="notice" style="background:#e7f6ee;color:#145c35"><b>정답!</b> ${lab[q.ok]}</div>`:`<div class="notice" style="background:#fdecec;color:#8a2a2a"><b>아쉬워요</b> — 정답은 ${lab[q.ok]}${my===undefined?' (답하지 않음)':''}</div>`;
+  if(stg==='q') res=my!==undefined?`<div class="notice">제출함. 교수님이 마감하기 전까지 바꿀 수 있음.</div>`:'';
+  else if(stg==='dist') res=`<div class="notice">마감함. 화면에서 반 전체의 선택을 보는 중.</div>`;
+  else res=my===q.ok?`<div class="notice" style="background:#e7f6ee;color:#145c35"><b>정답!</b> ${lab[q.ok]}</div>`:`<div class="notice" style="background:#fdecec;color:#8a2a2a"><b>오답</b> — 정답은 ${lab[q.ok]}${my===undefined?' (답하지 않음)':''}</div>`;
   return `<header class="top"><div class="top-row"><span class="round">복습 퀴즈 <span>${i+1} / ${QUIZ.length}</span></span><span style="font-size:13px;color:var(--sub)">${S.name}</span></div><div class="meta"><span>${q.week}</span><span>${q.kind}</span></div></header>
   <main>${mediaBlock(qzMedia(q))}<div class="pad"><div class="qscene">${q.scene.map(x=>`<p>${x}</p>`).join('')}</div><div class="q">${q.q}</div>
   <div class="opts">${q.opts.map((o,k)=>`<button class="opt ${my===k?'sel':''}" data-qz="${k}" ${stg!=='q'?'disabled':''}><b>${lab[k]}</b> ${o}</button>`).join('')}</div>${res}</div></main>`;
@@ -410,7 +410,7 @@ $app.addEventListener('click',e=>{
   const st=step();
   if(t.dataset.qz!==undefined){ const i=S.srv.phase.quiz.i, v=+t.dataset.qz; (S.srv.mine=S.srv.mine||{})['quiz'+i]=v; render(); api({a:'ans',name:S.name,qid:'quiz'+i,v}).then(r=>{ if(r&&!r.ok){ S.srv.mine['quiz'+i]=undefined; render(); } }); return; }
   if(t.dataset.act==='rand'){ S.loginMsg=''; return newCand(); }
-  if(t.dataset.act==='claim'){ api({a:'claim',name:S.cand}).then(r=>{ if(r.ok){ S.name=r.name; try{localStorage.setItem('mulgubi_name',r.name)}catch(e){} S.loginMsg=''; poll(); } else { S.loginMsg='방금 다른 사람이 고른 이름이에요. 다른 이름을 골라 주세요.'; newCand(); } }); return; }
+  if(t.dataset.act==='claim'){ api({a:'claim',name:S.cand}).then(r=>{ if(r.ok){ S.name=r.name; try{localStorage.setItem('mulgubi_name',r.name)}catch(e){} S.loginMsg=''; poll(); } else { S.loginMsg='방금 다른 사람이 고른 이름임. 다른 이름을 고를 것.'; newCand(); } }); return; }
   if(t.dataset.zoom!==undefined){ S.view=t.src; return render(); }
   if(t.dataset.tab){ S.tab=+t.dataset.tab; return render(); }
   if(t.dataset.card){ S.sheet=t.dataset.card; return render(); }
