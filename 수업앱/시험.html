@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>접속 시험</title>
+<style>
+:root{--ink:#1d1f22;--sub:#6b7076;--line:#ebedef;--soft:#f5f6f7;--blue:#2f6bff;--blue-soft:#eef3ff;--ok:#1f9d55;--no:#d64545}
+*{box-sizing:border-box;margin:0}
+body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);background:#fff;line-height:1.5}
+.app{max-width:430px;margin:0 auto;padding:28px 20px}
+.kick{color:var(--sub);font-size:14px}
+.id{margin:10px 0 6px;padding:22px;border-radius:18px;background:var(--blue-soft);text-align:center}
+.id b{display:block;font-size:30px;color:var(--blue)}
+.st{font-size:14px;color:var(--sub);text-align:center}
+.st.ok{color:var(--ok)} .st.no{color:var(--no)}
+h2{font-size:20px;margin:28px 0 12px}
+.opt{display:block;width:100%;padding:16px;margin-bottom:10px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:18px;text-align:left}
+.opt.on{border-color:var(--blue);background:var(--blue-soft)}
+.done{margin-top:8px;color:var(--ok);font-size:15px}
+</style></head><body><div class="app" id="app"><div class="st">접속 중…</div></div>
+<script src="api.js"></script>
+<script>
+const KEY='mulgubi_test_name', Q='test1';
+const OPTS=['맑음','흐림','비','눈'];
+let me=null, pick=null, okAt=0, fail=0;
+try{ me=localStorage.getItem(KEY); }catch(e){}
+const $=document.getElementById('app');
+function hhmmss(t){ return new Date(t).toTimeString().slice(0,8); }
+function draw(){
+  const st = fail>=2 ? `<div class="st no">연결 끊김 — 다시 시도 중</div>` : okAt ? `<div class="st ok">● 연결됨 (<span id="ts">${hhmmss(okAt)}</span> 확인)</div>` : `<div class="st">접속 중…</div>`;
+  const h = `<div class="kick">자연지리학 · 접속 시험</div>
+  <div class="id">내 아이디<b>${me||'…'}</b></div>${st}
+  <h2>지금 창밖 날씨는?</h2>
+  ${OPTS.map((o,i)=>`<button class="opt${pick===i?' on':''}" data-i="${i}">${o}</button>`).join('')}
+  ${pick!==null?`<div class="done">제출함. 다시 누르면 바뀜.</div>`:''}`;
+  const key = h.replace(/<span id="ts">[^<]*<\/span>/,'');
+  if(key===drawn){ const t=document.getElementById('ts'); if(t) t.textContent=hhmmss(okAt); return; }
+  drawn=key; $.innerHTML=h;
+}
+let drawn='';
+async function join(){
+  for(let k=0;k<5;k++){
+    const r=await api({a:'rand'}).catch(()=>null); if(!r||!r.ok) continue;
+    const c=await api({a:'claim',name:r.name}).catch(()=>null);
+    if(c&&c.ok){ me=c.name; try{localStorage.setItem(KEY,me)}catch(e){} return; }
+  }
+}
+async function beat(){
+  if(!me) await join();
+  if(!me){ fail++; return draw(); }
+  const r=await api({a:'state',name:me,pos:Math.floor(Date.now()/1000)}).catch(()=>null);
+  if(r&&r.ok){
+    if(r.mine===null){ me=null; pick=null; try{localStorage.removeItem(KEY)}catch(e){} return beat(); } // 초기화된 경우 새 아이디
+    okAt=Date.now(); fail=0; if(r.mine[Q]!==undefined) pick=r.mine[Q];
+  } else fail++;
+  draw();
+}
+$.onclick=async e=>{
+  const b=e.target.closest('[data-i]'); if(!b||!me) return;
+  pick=+b.dataset.i; draw();
+  const r=await api({a:'ans',name:me,qid:Q,v:pick}).catch(()=>null);
+  if(!r||!r.ok){ fail++; draw(); }
+};
+beat(); setInterval(beat, POLL_FAST);
+</script></body></html>

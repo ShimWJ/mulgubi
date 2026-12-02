@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>접속 시험 · 교수</title>
+<style>
+:root{--ink:#1d1f22;--sub:#6b7076;--faint:#a3a8ae;--line:#ebedef;--soft:#f5f6f7;--blue:#2f6bff;--blue-soft:#eef3ff;--ok:#1f9d55;--no:#d64545}
+*{box-sizing:border-box;margin:0}
+body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);background:#fff;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 40px}
+.pin{max-width:360px;margin:120px auto;text-align:center}
+.pin input{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;font-size:22px;text-align:center;margin:18px 0 12px}
+.btn{height:52px;padding:0 24px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+.btn.gray{background:var(--soft);color:var(--ink)}
+.top{display:flex;gap:40px;align-items:center}
+#qr canvas,#qr img{border:10px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.url{font-size:15px;color:var(--sub);word-break:break-all;margin-top:6px}
+.nums{display:flex;gap:16px;margin-top:18px}
+.num{padding:14px 20px;border-radius:14px;background:var(--soft);min-width:150px}
+.num b{display:block;font-size:40px;line-height:1.1}
+.num.live b{color:var(--ok)}
+h3{margin:30px 0 10px;font-size:20px}
+.bar{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:18px}
+.bar span{width:60px}
+.bar i{display:block;height:26px;background:var(--blue);border-radius:6px;min-width:2px}
+.list{display:flex;flex-wrap:wrap;gap:8px}
+.p{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:15px}
+.p::before{content:'●';margin-right:6px;color:var(--faint)}
+.p.live::before{color:var(--ok)}
+.p small{color:var(--sub);margin-left:6px}
+.foot{margin-top:34px;display:flex;gap:10px;align-items:center;color:var(--sub);font-size:14px}
+</style></head><body><div class="wrap" id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="api.js"></script>
+<script>
+const Q='test1', OPTS=['맑음','흐림','비','눈'], LIVE_MS=15000;
+const STUDENT_URL=new URL('시험.html',location.href).href;
+let pin=null, d=null, err='', seen={}, last={}, first=true, qrDone=false;
+try{ pin=sessionStorage.getItem('mulgubi_pin'); }catch(e){}
+const $=document.getElementById('app');
+async function load(){
+  if(!pin) return draw();
+  const r=await api({a:'tall',pin}).catch(()=>null);
+  if(r&&r.ok){
+    d=r; err=''; const now=Date.now(), pos=r.pos||{};
+    r.names.forEach(n=>{
+      const p=pos[n]; if(p===undefined) return;
+      if(first){ if(Math.abs(now-p*1000)<LIVE_MS) seen[n]=now; }
+      else if(p!==last[n]) seen[n]=now;
+      last[n]=p;
+    });
+    first=false;
+  } else if(r&&r.err==='pin'){ pin=null; err='비밀번호가 다름'; }
+  else if(!r) err='서버 응답 없음 — 다시 시도 중';
+  draw();
+}
+function draw(){
+  if(!pin||!d){
+    qrDone=false;
+    $.innerHTML=`<div class="pin"><div style="color:var(--sub)">접속 시험</div><h2>교수 화면</h2><input id="pin" type="password" placeholder="비밀번호" autofocus>${err?`<div style="color:var(--no)">${err}</div>`:''}<button class="btn" style="width:100%" data-act="pin">들어가기</button></div>`;
+    const i=document.getElementById('pin'); if(i) i.onkeydown=e=>{ if(e.key==='Enter') document.querySelector('[data-act=pin]').click(); };
+    return;
+  }
+  const now=Date.now(), names=d.names, live=names.filter(n=>seen[n]&&now-seen[n]<LIVE_MS);
+  const ans=(d.dists[Q])||{}, cnt=OPTS.map((_,i)=>ans[JSON.stringify(i)]||0), nAns=cnt.reduce((a,b)=>a+b,0), mx=Math.max(1,...cnt);
+  const body=`
+  <div class="nums">
+    <div class="num"><span>입장한 사람</span><b>${names.length}</b></div>
+    <div class="num live"><span>지금 연결 중</span><b>${live.length}</b></div>
+    <div class="num"><span>답한 사람</span><b>${nAns}</b></div>
+  </div>
+  <h3>지금 창밖 날씨는?</h3>
+  ${OPTS.map((o,i)=>`<div class="bar"><span>${o}</span><i style="width:${cnt[i]/mx*600}px"></i>${cnt[i]}</div>`).join('')}
+  <h3>입장한 사람 <small style="color:var(--sub);font-weight:400">초록 = 최근 15초 안에 신호 있음</small></h3>
+  <div class="list">${names.map(n=>`<div class="p${live.includes(n)?' live':''}">${n}</div>`).join('')||'<span style="color:var(--sub)">아직 없음</span>'}</div>
+  <div class="foot"><button class="btn gray" data-act="reset">시험 기록 모두 지우기</button>${err?`<span style="color:var(--no)">${err}</span>`:''}<span>본 수업 전에 반드시 지울 것 (본 수업과 같은 서버를 씀)</span></div>`;
+  if(!qrDone){
+    $.innerHTML=`<div class="top"><div id="qr"></div><div><h1 style="font-size:32px">휴대폰으로 QR을 찍을 것</h1><div class="url">${decodeURI(STUDENT_URL)}</div></div></div><div id="body"></div>`;
+    new QRCode(document.getElementById('qr'),{text:STUDENT_URL,width:200,height:200}); qrDone=true;
+  }
+  document.getElementById('body').innerHTML=body;
+}
+$.onclick=async e=>{
+  const a=e.target.closest('[data-act]'); if(!a) return;
+  if(a.dataset.act==='pin'){ pin=document.getElementById('pin').value; try{sessionStorage.setItem('mulgubi_pin',pin)}catch(x){} return load(); }
+  if(a.dataset.act==='reset'){
+    if(!confirm('입장한 사람·답을 모두 지움. 되돌릴 수 없음. 계속하는가?')) return;
+    const r=await api({a:'tset',pin,patch:{reset:'all'}}).catch(()=>null);
+    if(r&&r.ok){ seen={}; last={}; first=true; load(); }
+  }
+};
+load(); setInterval(()=>{ if(pin) load(); }, POLL_FAST);
+</script></body></html>
