@@ -20,7 +20,7 @@ h2{font-size:20px;margin:28px 0 12px}
 <script>
 const KEY='mulgubi_test_name', Q='test1';
 const OPTS=['맑음','흐림','비','눈'];
-let me=null, pick=null, okAt=0, fail=0;
+let me=null, pick=null, okAt=0, fail=0, holdUntil=0;
 try{ me=localStorage.getItem(KEY); }catch(e){}
 const $=document.getElementById('app');
 function hhmmss(t){ return new Date(t).toTimeString().slice(0,8); }
@@ -49,15 +49,17 @@ async function beat(){
   const r=await api({a:'state',name:me,pos:Math.floor(Date.now()/1000)}).catch(()=>null);
   if(r&&r.ok){
     if(r.mine===null){ me=null; pick=null; try{localStorage.removeItem(KEY)}catch(e){} return beat(); } // 초기화된 경우 새 아이디
-    okAt=Date.now(); fail=0; if(r.mine[Q]!==undefined) pick=r.mine[Q];
+    okAt=Date.now(); fail=0; if(r.mine[Q]!==undefined&&Date.now()>holdUntil) pick=r.mine[Q];
   } else fail++;
   draw();
 }
 $.onclick=async e=>{
   const b=e.target.closest('[data-i]'); if(!b||!me) return;
-  pick=+b.dataset.i; draw();
+  pick=+b.dataset.i; holdUntil=Date.now()+10000; draw();
   const r=await api({a:'ans',name:me,qid:Q,v:pick}).catch(()=>null);
   if(!r||!r.ok){ fail++; draw(); }
 };
-beat(); setInterval(beat, POLL_FAST);
+let beating=false; // 응답이 늦어도 두 번 겹쳐 돌지 않게(아이디가 두 개 생기는 것 방지)
+async function tick(){ if(beating) return; beating=true; try{ await beat(); } finally{ beating=false; } }
+tick(); setInterval(tick, POLL_FAST);
 </script></body></html>

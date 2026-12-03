@@ -134,8 +134,17 @@ const JUDGES=STEPS.filter(s=>s.k==='q'&&s.type==='judge');
 const GATES=STEPS.filter(s=>s.k==='gate');
 const STUDENT_URL=new URL('학생.html',location.href).href;
 
-async function set(patch){ const r=await api({a:'tset',pin:T.pin,patch}); if(r.ok){ T.d.phase=r.phase; draw(); } }
-async function load(){ if(!T.pin) return draw(); const r=await api({a:'tall',pin:T.pin}).catch(()=>null); if(r&&r.ok){ T.d=r; T.err=''; } else if(r&&r.err==='pin'){ T.pin=null; T.err='비밀번호가 다름'; } draw(); }
+// 버튼 처리: 누르는 동안 다른 버튼은 무시(두 번 눌러 단계를 건너뛰지 않게), 실패하면 몇 번 다시 보내고 그래도 안 되면 알림
+let busy=false;
+async function set(patch){
+  if(busy) return; busy=true; document.body.style.cursor='progress'; let r=null;
+  for(let k=0;k<4&&!(r&&r.ok);k++){ r=await api({a:'tset',pin:T.pin,patch}).catch(()=>null); if(r&&r.err==='pin') break; if(!(r&&r.ok)) await new Promise(z=>setTimeout(z,1000*(k+1))); }
+  busy=false; document.body.style.cursor=''; T.setAt=Date.now();
+  if(r&&r.ok){ T.d.phase=r.phase; T.setErr=''; } else T.setErr='서버 응답 없음 — 같은 버튼을 다시 누를 것';
+  draw(); }
+async function load(){ if(!T.pin) return draw(); const t0=Date.now(); const r=await api({a:'tall',pin:T.pin}).catch(()=>null);
+  if(busy||t0<(T.setAt||0)) return; // 버튼 처리 전에 받아 온 옛 상태로 화면을 되돌리지 않음
+  if(r&&r.ok){ T.d=r; T.err=''; } else if(r&&r.err==='pin'){ T.pin=null; T.err='비밀번호가 다름'; } draw(); }
 
 function distOf(qid, n){ // 보기별 사람 수
   const c=Array(n).fill(0); const d=(T.d.dists||{})[qid]||{};
@@ -170,7 +179,7 @@ function topBar(){
   const s=T.d.phase.screen, tab=T.view||s;
   return `<div class="top"><span class="t">물굽이 마을</span><span class="ppl">접속 ${T.d.names.length}명</span>
   <div class="seg">${[['lobby','대기실'],['quiz','복습 퀴즈'],['study','연구'],['board','결과']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${l}${s===k&&k!=='board'?' ●':''}</button>`).join('')}</div>
-  <button class="small-btn" data-act="reset">초기화</button></div>`;
+  ${T.setErr?`<span style="color:var(--no);font-weight:700">${T.setErr}</span>`:''}<button class="small-btn" data-act="reset">초기화</button></div>`;
 }
 function vLobby(){
   return `<div class="wrap"><div class="kick">물굽이 마을</div><div class="h">휴대폰으로 접속해 조사원 이름을 고를 것</div>
@@ -255,6 +264,7 @@ function draw(){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act],[data-tab],[data-gate],[data-rev],[data-ex],[data-ch]'); if(!t||t.disabled) return;
+  if(busy&&!t.dataset.tab&&!t.dataset.ch) return;
   const a=t.dataset.act, ph=T.d&&T.d.phase;
   if(a==='pin'){ T.pin=document.getElementById('pin').value; try{sessionStorage.setItem('mulgubi_pin',T.pin)}catch(e){} return load(); }
   if(t.dataset.tab){ T.view=t.dataset.tab; return draw(); }

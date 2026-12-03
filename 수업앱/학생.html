@@ -123,7 +123,7 @@ table.rec th{color:var(--sub);font-weight:600;white-space:nowrap}
 <script>
 /* 상태 */
 const S={name:(()=>{try{return localStorage.getItem('mulgubi_name')}catch(e){return null}})(),srv:null,online:null,cand:null,sv:new Set(),svOpen:null,i:0,tab:0,ans:{},notes:[],judge:{},sheet:null,view:null,gateOpen:{}};
-const SKIP_SAVE=new Set(['name','srv','online','cand','sheet','view','loginMsg','lastScreen']);
+const SKIP_SAVE=new Set(['name','srv','online','cand','sheet','view','loginMsg','lastScreen','qzPend','qzMsg','claiming','scoreSending']);
 function saveProg(){ if(typeof ONLY!=='undefined'&&ONLY||!S.name) return; const o={}; Object.keys(S).forEach(k=>{ if(!SKIP_SAVE.has(k)) o[k]=k==='sv'?[...S.sv]:S[k]; }); try{localStorage.setItem('mulgubi_prog',JSON.stringify({name:S.name,o}))}catch(e){} }
 (function(){ try{ const q=new URLSearchParams(location.search); if(q.get('only')||q.get('s')) return; const x=JSON.parse(localStorage.getItem('mulgubi_prog')||'null'); if(x&&x.name&&x.name===S.name){ Object.assign(S,x.o); S.sv=new Set(x.o.sv||[]); } }catch(e){} })();
 const $app=document.getElementById('app'), $demo=document.getElementById('demo');
@@ -247,6 +247,7 @@ function vJudge(st){
     <div class="notice">같은 답이라도 근거가 다를 수 있음. 나와 답이 다른 사람, 답은 같지만 근거가 다른 사람의 발표를 들어 볼 것.</div>
     <button class="btn ${S.hand&&S.hand[st.id]?'ghost':''}" data-act="hand" style="width:100%;margin-top:10px" ${S.hand&&S.hand[st.id]?'disabled':''}>${S.hand&&S.hand[st.id]?'✋ 손듦':'✋ 발표하기'}</button>`;
     bar=`<button class="btn ghost" data-act="jagain">다시 고르기</button><button class="btn" data-act="jkeep">이대로 확정</button>`; }
+  if(j.err&&(j.phase==='first'||j.phase==='again'||j.phase==='dist')) extra=`<div class="notice" style="background:#fdecec;color:#8a2a2a">연결이 불안정해 제출되지 않음. 다시 누를 것.</div>`+extra;
   if(j.phase==='final'){ bar=`${BACK()}<button class="btn" data-act="next">다음</button>`; extra=`<div class="notice">확정함. 정답과 해설은 모든 조사가 끝난 뒤 결과 화면에서 한꺼번에 보여 줌.</div>`; }
   return topBar()+`<main>${mediaBlock(st.media,st.html)}<div class="pad">${qHead(st)}${extra}${choose}${reasons}${cardBtns(st)}</div></main><div class="bar">${bar}</div>`;
 }
@@ -318,7 +319,12 @@ function score(){
 }
 
 /* 실시간 연결 */
-function send(o){ if(!S.online||!S.name) return Promise.resolve(null); return api(Object.assign({name:S.name},o)).catch(()=>null); }
+// 서버가 붐비거나 연결이 잠깐 끊겨도 답이 사라지지 않게 몇 번 다시 보냄 (마감·로그인 같은 거절은 다시 보내지 않음)
+async function send(o){ if(!S.online||!S.name) return null;
+  for(let k=0;k<6;k++){ const r=await api(Object.assign({name:S.name},o)).catch(()=>null);
+    if(r&&(r.ok||!/몰려|Service|exceeded|요청 형식/.test(r.err||''))) return r;
+    await new Promise(z=>setTimeout(z,1000*(k+1)+Math.random()*1000)); }
+  return null; }
 function distPct(st){ // 보기별 비율 p, 보기×근거 조합 수 c
   const counts=st.opts.map(()=>0), c=st.opts.map(()=>st.reasons.map(()=>0)); let n=0;
   const d=S.srv&&S.srv.dists&&S.srv.dists['J1_'+st.id];
@@ -346,7 +352,7 @@ function vQuiz(){
   const ph=S.srv.phase, i=ph.quiz.i, q=QUIZ[i], my=(S.srv.mine||{})['quiz'+i], stg=ph.quiz.stage;
   const lab='①②③④';
   let res='';
-  if(stg==='q') res=my!==undefined?`<div class="notice">제출함. 교수님이 마감하기 전까지 바꿀 수 있음.</div>`:'';
+  if(stg==='q') res=S.qzMsg&&my===undefined?`<div class="notice" style="background:#fdecec;color:#8a2a2a">${S.qzMsg}</div>`:my!==undefined?`<div class="notice">제출함. 교수님이 마감하기 전까지 바꿀 수 있음.</div>`:'';
   else if(stg==='dist') res=`<div class="notice">마감함. 화면에서 반 전체의 선택을 보는 중.</div>`;
   else res=my===q.ok?`<div class="notice" style="background:#e7f6ee;color:#145c35"><b>정답!</b> ${lab[q.ok]}</div>`:`<div class="notice" style="background:#fdecec;color:#8a2a2a"><b>오답</b> — 정답은 ${lab[q.ok]}${my===undefined?' (답하지 않음)':''}</div>`;
   return `<header class="top"><div class="top-row"><span class="round">복습 퀴즈 <span>${i+1} / ${QUIZ.length}</span></span><span style="font-size:13px;color:var(--sub)">${S.name}</span></div><div class="meta"><span>${q.week}</span><span>${q.kind}</span></div></header>
@@ -359,6 +365,9 @@ async function poll(){
     const r=await api({a:'state',name:S.name||'',pos:S.i});
     if(!r||!r.ok) throw 0;
     const first=S.online!==true; S.online=true; S.srv=r;
+    // 방금 누른 퀴즈 답이 서버에 아직 반영 전이면 화면에서 지우지 않음
+    if(S.qzPend&&r.mine){ if(r.phase.screen!=='quiz'||'quiz'+r.phase.quiz.i!==S.qzPend.q||r.mine[S.qzPend.q]===S.qzPend.v) S.qzPend=null; else r.mine[S.qzPend.q]=S.qzPend.v; }
+    if(S.qzMsg&&(r.phase.screen!=='quiz'||r.phase.quiz.stage!=='q')) S.qzMsg='';
     if(S.name&&r.mine===null){ try{localStorage.removeItem('mulgubi_name');localStorage.removeItem('mulgubi_prog')}catch(e){} location.reload(); return; }
     const st=step();
     if(st.k==='gate'&&r.phase.open[st.key]&&r.phase.screen==='study'){ return next(); }
@@ -380,7 +389,7 @@ function render(){
   if(S.online&&!S.name){ $app.innerHTML=vLogin(); if(!S.cand) newCand(); return; }
   if(S.online&&S.srv&&S.srv.phase.screen==='lobby'){ $app.innerHTML=vLobby(); return; }
   if(S.online&&S.srv&&S.srv.phase.screen==='quiz'){ $app.innerHTML=vQuiz(); return; }
-  if(st.k==='end'&&S.online&&!S.scoreSent){ S.scoreSent=true; const sc=score(); send({a:'score',total:sc.total,parts:sc.rows}); }
+  if(st.k==='end'&&S.online&&!S.scoreSent&&!S.scoreSending){ S.scoreSending=true; const sc=score(); send({a:'score',total:sc.total,parts:sc.rows}).then(r=>{ S.scoreSending=false; if(r&&r.ok){ S.scoreSent=true; saveProg(); } }); }
   const v={intro:vIntro,sit:vSit,q:vQ,gate:vGate,notes:vNotes,alert:vAlert,synth:vSynth,end:vEnd,survey:vSurvey,predict:vPredict,stop:vStop}[st.k](st);
   let ov='';
   if(S.sheet==='notes') ov=`<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div><h3>야장</h3><div class="notes">${[0,1,2].map(k=>`<div class="nsec"><div class="nh c${k}">${NOTE_KIND[k]}</div><ul>${S.notes.filter(n=>n[0]===k).map(n=>`<li>${n[1]}</li>`).join('')||'<li style="color:var(--faint)">아직 없음</li>'}</ul></div>`).join('')}</div></div>`;
@@ -391,7 +400,7 @@ function render(){
   else if(S.sheet) ov=`<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div><h3>수업 카드 · ${CARDS[S.sheet][0]}</h3><img src="${C}${CARDS[S.sheet][1]}.png" alt=""></div>`;
   if(S.view) ov+=`<div class="viewer" data-act="unview"><img src="${S.view}" alt=""></div>`;
   $app.innerHTML=v+ov;
-  const ni=document.getElementById('numin'); if(ni) ni.oninput=()=>{ (S.ans[st.id]=S.ans[st.id]||{}).v=ni.value.trim(); const b=document.querySelector('[data-act=submit]'); if(b) b.disabled=!ni.value.trim(); };
+  const ni=document.getElementById('numin'); if(ni) ni.oninput=()=>{ (S.ans[st.id]=S.ans[st.id]||{}).v=ni.value.trim().replace(',','.'); const b=document.querySelector('[data-act=submit]'); if(b) b.disabled=!ni.value.trim(); };
   const ti=document.getElementById('tapimg'); if(ti) ti.onclick=e=>{ const r=ti.getBoundingClientRect(), fx=(e.clientX-r.left)/r.width, fy=(e.clientY-r.top)/r.height;
     const [vx,vy,vw,vh]=st.vb, x=vx+fx*vw, y=vy+fy*vh; let s=0; st.zones.forEach(z=>{ if(Math.hypot(x-z.x,y-z.y)<=z.r) s=Math.max(s,z.s); });
     S.ans[st.id]={v:1,fx,fy,s}; render(); };
@@ -408,14 +417,18 @@ function next(){ S.i=Math.min(S.i+1,STEPS.length-1); if(ONLY&&STEPS[S.i].part>ON
 $app.addEventListener('click',e=>{
   const t=e.target.closest('[data-qz],[data-act],[data-tab],[data-pick],[data-cls],[data-card],[data-zoom],[data-jv],[data-jr],[data-rank],[data-syn],[data-sv],[data-mpick],[data-pred],[data-chk],[data-ord]'); if(!t) return;
   const st=step();
-  if(t.dataset.qz!==undefined){ const i=S.srv.phase.quiz.i, v=+t.dataset.qz; (S.srv.mine=S.srv.mine||{})['quiz'+i]=v; render(); api({a:'ans',name:S.name,qid:'quiz'+i,v}).then(r=>{ if(r&&!r.ok){ S.srv.mine['quiz'+i]=undefined; render(); } }); return; }
+  if(t.dataset.qz!==undefined){ const i=S.srv.phase.quiz.i, v=+t.dataset.qz, q='quiz'+i; S.qzPend={q,v}; S.qzMsg=''; (S.srv.mine=S.srv.mine||{})[q]=v; render();
+    send({a:'ans',qid:q,v}).then(r=>{ if(!S.qzPend||S.qzPend.q!==q||S.qzPend.v!==v) return; if(r&&r.ok) return;
+      S.qzPend=null; if(S.srv&&S.srv.mine) delete S.srv.mine[q]; S.qzMsg=r?'마감되어 제출되지 않음':'연결이 불안정해 제출되지 않음. 다시 누를 것'; render(); }); return; }
   if(t.dataset.act==='rand'){ S.loginMsg=''; return newCand(); }
-  if(t.dataset.act==='claim'){ api({a:'claim',name:S.cand}).then(r=>{ if(r.ok){ S.name=r.name; try{localStorage.setItem('mulgubi_name',r.name)}catch(e){} S.loginMsg=''; poll(); } else { S.loginMsg='방금 다른 사람이 고른 이름임. 다른 이름을 고를 것.'; newCand(); } }); return; }
+  if(t.dataset.act==='claim'){ if(S.claiming||!S.cand) return; S.claiming=true; t.disabled=true;
+    const fail=()=>{ S.claiming=false; S.loginMsg='연결이 불안정함. 다시 누를 것.'; render(); };
+    api({a:'claim',name:S.cand}).then(r=>{ if(!r) return fail(); S.claiming=false; if(r.ok){ S.name=r.name; try{localStorage.setItem('mulgubi_name',r.name)}catch(e){} S.loginMsg=''; poll(); } else if(/몰려/.test(r.err||'')){ fail(); } else { S.loginMsg='방금 다른 사람이 고른 이름임. 다른 이름을 고를 것.'; newCand(); } }).catch(fail); return; }
   if(t.dataset.zoom!==undefined){ S.view=t.src; return render(); }
   if(t.dataset.tab){ S.tab=+t.dataset.tab; return render(); }
   if(t.dataset.card){ S.sheet=t.dataset.card; return render(); }
   if(t.dataset.sv){ const id=t.dataset.sv, p=SV.find(s=>s.id===id); if(!S.sv.has(id)){ S.sv.add(id); p.notes.forEach(n=>noteAdd([0,n])); } S.sheet='sv'+id; return render(); }
-  if(t.dataset.pred){ S.pred=+t.dataset.pred; const pr=STEPS.find(s=>s.k==='predict'); S.notes=S.notes.filter(n=>!n[1].startsWith('출발 전 예측')); noteAdd([1,'출발 전 예측: '+pr.opts[S.pred]+'가 가장 위험해 보임(사진만 보고)']); return render(); }
+  if(t.dataset.pred){ S.pred=+t.dataset.pred; const pr=STEPS.find(s=>s.k==='predict'); const txt='출발 전 예측: '+pr.opts[S.pred]+'가 가장 위험해 보임(사진만 보고)'; const k=S.notes.findIndex(n=>n[1].startsWith('출발 전 예측')); if(k>=0) S.notes[k]=[1,txt]; else noteAdd([1,txt]); return render(); } // 제자리 교체: 야장 번호가 밀리지 않게
   if(t.dataset.chk){ const k=STEPS[S.i].at, i=+t.dataset.chk; S.checks=S.checks||{}; const c=S.checks[k]=S.checks[k]||[]; const j=c.indexOf(i); if(j>=0) c.splice(j,1); else c.push(i); return render(); }
   if(t.dataset.ord){ const a=(S.ans[st.id]=S.ans[st.id]||{v:[]}); a.v=a.v||[]; const i=+t.dataset.ord, k=a.v.indexOf(i); if(k>=0) a.v.splice(k,1); else if(a.v.length<4) a.v.push(i); return render(); }
   if(t.dataset.mpick){ const a=(S.ans[st.id]=S.ans[st.id]||{v:[]}); a.v=a.v||[]; const i=+t.dataset.mpick, k=a.v.indexOf(i); if(k>=0) a.v.splice(k,1); else if(a.v.length<st.pick) a.v.push(i); return render(); }
@@ -438,9 +451,10 @@ $app.addEventListener('click',e=>{
   if(a==='mine'){ S.sheet='mine'+(t.dataset.ids||''); return render(); }
   if(a==='close'){ S.sheet=null; return render(); }
   if(a==='unview'){ S.view=null; return render(); }
-  if(a==='jsubmit'){ const j=S.judge[st.id]; if(j.phase==='again'){ j.phase='final'; send({a:'ans',qid:'J2_'+st.id,v:{v:j.v,r:j.r}}); } else { j.phase='wait'; send({a:'ans',qid:'J1_'+st.id,v:{v:j.v,r:j.r}}); } return render(); }
+  const jsend=(j,qid,prev)=>{ j.err=0; send({a:'ans',qid,v:{v:j.v,r:j.r}}).then(r=>{ if(S.online&&!(r&&r.ok)){ j.phase=prev; j.err=1; render(); } }); };
+  if(a==='jsubmit'){ const j=S.judge[st.id]; if(j.phase==='again'){ j.phase='final'; jsend(j,'J2_'+st.id,'again'); } else { j.phase='wait'; jsend(j,'J1_'+st.id,'first'); } return render(); }
   if(a==='jagain'){ S.judge[st.id].phase='again'; return render(); }
-  if(a==='jkeep'){ const j=S.judge[st.id]; j.phase='final'; send({a:'ans',qid:'J2_'+st.id,v:{v:j.v,r:j.r}}); return render(); }
+  if(a==='jkeep'){ const j=S.judge[st.id]; j.phase='final'; jsend(j,'J2_'+st.id,'dist'); return render(); }
   if(a==='hand'){ send({a:'hand',qid:st.id}); S.hand=S.hand||{}; S.hand[st.id]=true; return render(); }
   if(a==='open') return next();
   if(a==='dist'){ S.judge[st.id].phase='dist'; return render(); }
@@ -476,7 +490,7 @@ if(ONLY||new URLSearchParams(location.search).has('s')) S.online=false;
 render();
 function needFast(){ const st=step(); return !S.name||!S.srv||S.srv.phase.screen!=='study'||st.k==='gate'||(st.k==='q'&&st.type==='judge'); }
 var pollTimer=null, pollSlow=false;
-async function loop(){ clearTimeout(pollTimer); if(!document.hidden) await poll(); const fast=needFast(); pollSlow=!fast; pollTimer=setTimeout(loop, document.hidden?30000:(fast?POLL_FAST:POLL_SLOW)); }
+async function loop(){ clearTimeout(pollTimer); if(!document.hidden) await poll(); const fast=needFast(); pollSlow=!fast; clearTimeout(pollTimer); pollTimer=setTimeout(loop, document.hidden?30000:(fast?POLL_FAST:POLL_SLOW)); }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S.online!==false) loop(); });
 if(S.online!==false) loop();
 </script>
