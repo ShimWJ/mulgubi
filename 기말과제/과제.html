@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>솔밭해변 조사 보고서 · 자연지리학 기말과제</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#1d1f22;--sub:#6b7076;--faint:#a3a8ae;--line:#e6e8eb;--soft:#f5f6f7;--blue:#2f6bff;--blue-soft:#eef3ff;--red:#d64545;--red-soft:#fdecec;--ok:#1f9d55;--amber:#b7791f;--amber-soft:#fdf6e7}
+*{box-sizing:border-box;margin:0}
+body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:var(--ink);background:#fff;line-height:1.6;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .t{font-weight:800}.top .who{color:var(--sub);font-size:14px}
+.top .sp{flex:1}
+.tabs{display:none;gap:6px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.saved{font-size:13px;color:var(--ok)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;min-height:calc(100vh - 54px)}
+.pane{padding:24px 28px 120px;overflow:auto;max-height:calc(100vh - 54px)}
+.pane.data{background:var(--soft);border-left:1px solid var(--line)}
+@media (max-width:1100px){.wrap{display:block}.pane{max-height:none}.tabs{display:flex}.pane.hide{display:none}}
+h1{font-size:26px;letter-spacing:-.02em}
+h2{font-size:21px;margin:0 0 6px;letter-spacing:-.01em}
+.kick{color:var(--sub);font-size:14px}
+.box{border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;background:#fff}
+.note{background:var(--blue-soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:10px 0}
+.warn{background:var(--amber-soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:10px 0}
+.err{background:var(--red-soft);color:#8a2a2a;border-radius:12px;padding:12px 14px;font-size:15px;margin:10px 0}
+.step{display:none}.step.on{display:block}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}.steps button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px}.steps button.on{background:var(--blue);color:#fff;border-color:var(--blue)}.steps button.done{border-color:var(--ok);color:var(--ok)}
+label.f{display:block;font-weight:700;margin:16px 0 6px;font-size:15px}
+.hint{color:var(--sub);font-size:13.5px;font-weight:400}
+textarea,input[type=text],input[type=number],select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+textarea{min-height:90px;resize:vertical}textarea.big{min-height:260px}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--blue)}
+table.m{width:100%;border-collapse:collapse;font-size:14px}table.m th,table.m td{border:1px solid var(--line);padding:6px;vertical-align:top}table.m th{background:var(--soft);font-weight:700;text-align:left}
+table.m input,table.m select{padding:6px 8px;border-radius:6px}
+.nav{display:flex;gap:10px;margin-top:26px}.btn{border:0;border-radius:12px;padding:12px 20px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.btn.ghost{background:var(--soft);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:15px}.chk input{width:auto;margin-top:4px}
+.radio{display:flex;flex-direction:column;gap:6px}.radio label{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}.radio input{width:auto;margin-top:4px}
+.ai{border-left:4px solid var(--faint);padding:10px 14px;background:#fafafa;font-size:15px;white-space:pre-wrap}
+/* 자료실 */
+.dlist{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}.dlist button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:13.5px}.dlist button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.dcard h3{font-size:17px;margin-bottom:4px}
+.fig{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line);margin-top:10px;touch-action:manipulation}
+.fig.ruling{cursor:crosshair;outline:3px solid var(--red)}
+.rtools{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;flex-wrap:wrap}.rtools button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px}.rtools button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.rout{font-weight:700;color:var(--red)}
+table.d{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}table.d th,table.d td{border:1px solid var(--line);padding:6px 8px;text-align:left}table.d th{background:var(--soft)}
+/* PDF */
+#doc{display:none}
+@media print{
+  @page{size:A4;margin:16mm 15mm}
+  body{font-size:10.5pt;line-height:1.55}
+  .top,.wrap{display:none!important}#doc{display:block}
+  #doc h1{font-size:17pt}#doc h2{font-size:12.5pt;margin:14pt 0 4pt;border-bottom:1px solid #999;padding-bottom:2pt}
+  #doc .q{color:#555;font-size:9.5pt;margin-top:6pt}#doc .a{white-space:pre-wrap;margin:2pt 0 4pt}
+  #doc table{width:100%;border-collapse:collapse;font-size:9.5pt}#doc th,#doc td{border:1px solid #999;padding:3pt 4pt;text-align:left}
+  #doc .empty{color:#c00}
+  #doc .meta{font-size:9.5pt;color:#444}
+}
+</style></head>
+<body>
+<header class="top"><span class="t">솔밭해변 조사 보고서</span><span class="who" id="who"></span><span class="saved" id="saved"></span><span class="sp"></span>
+<div class="tabs" id="tabs"><button data-pane="form" class="on">작성</button><button data-pane="data">자료실</button></div></header>
+<div class="wrap"><section class="pane" id="form"></section><section class="pane data" id="data"></section></div>
+<div id="doc"></div>
+<script src="gen.js"></script>
+<script src="figs.js"></script>
+<script>
+const $f=document.getElementById('form'), $d=document.getElementById('data');
+let D=null, A={}, cur=0, curData='p1985';
+const KEY='solbat_v1_';
+function esc(s){ return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function load(id){ try{ return JSON.parse(localStorage.getItem(KEY+id)||'{}'); }catch(e){ return {}; } }
+let saveT=null;
+function save(){ if(!D) return; clearTimeout(saveT); saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY+D.id,JSON.stringify(A)); document.getElementById('saved').textContent='자동 저장됨 '+new Date().toTimeString().slice(0,5); }catch(e){ document.getElementById('saved').textContent='저장 실패 — 이 브라우저는 저장을 막음'; } },400); }
+const v=k=>A[k]??'';
+const ta=(k,ph='',cls='')=>`<textarea data-k="${k}" class="${cls}" placeholder="${esc(ph)}">${esc(v(k))}</textarea>`;
+const tx=(k,ph='')=>`<input type="text" data-k="${k}" value="${esc(v(k))}" placeholder="${esc(ph)}">`;
+
+/* ───────── 자료실 ───────── */
+const DATA=[
+ ['p1985','1 항공사진 1985'],['p1995','1 항공사진 1995'],['p2005','1 항공사진 2005'],['p2015','1 항공사진 2015'],['p2025','1 항공사진 2025'],
+ ['prof','2 해변 단면'],['harb','3 송포항·연안류'],['dam','4 솔내 댐·모래 공급'],['grn','5 모래골해변 돌제'],['nour','6 양빈 기록'],['typh','7 태풍'],['sea','8 해수면 전망'],['cost','9 비용·주민'],['dmg','10 태풍 피해'],
+ ['x1','11 군산 조석표'],['x2','12 솔밭 강수량'],['x3','13 해수욕장 수질']];
+const PH={1985:[8,'1985년 8월 12일'],1995:[8,'1995년 8월 9일'],2005:[8,'2005년 8월 17일'],2015:[2,'2015년 2월 6일'],2025:[8,'2025년 8월 14일']};
+function photoFig(y){ return FIGS.photo(D,{width:D.ans.w[y],scale:y===1995?D.scale.y1995:D.scale.normal,label:`항공사진(도식) · ${PH[y][1]} 촬영`}); }
+const RUL=`<div class="rtools"><button data-rul>📏 자로 재기</button><span class="rout"></span><span class="hint">자를 켜고 그림에서 두 점을 누르면 두 점 사이의 그림 위 거리(단위)가 나옴. 축척 막대도 같은 자로 재서 m로 바꿀 것.</span></div>`;
+function dataCard(id){
+  const d=D;
+  if(/^p\d{4}$/.test(id)){ const y=+id.slice(1); return `<div class="dcard"><h3>자료 1 · 솔밭해변 항공사진 ${y}</h3><div class="hint">국토지리정보원 항공사진을 도식으로 다시 그림(가상). 해변 폭은 측정선 P에서 소나무 숲 경계부터 물가까지로 잼.</div>${photoFig(y)}${RUL}</div>`; }
+  if(id==='prof') return `<div class="dcard"><h3>자료 2 · 솔밭해변 단면 (측정선 P, 2015년)</h3><div class="hint">같은 해 2월과 8월에 측량한 해변 높이. 물가는 높이 0 m(평균 해수면)과 만나는 곳.</div>${FIGS.profile(d)}<p class="hint" style="margin-top:8px">동해안 모래 해변은 겨울에 높은 파랑이 모래를 바다 쪽으로 옮기고, 여름에 잔잔한 파랑이 다시 올려 보냄.</p></div>`;
+  if(id==='harb') return `<div class="dcard"><h3>자료 3 · 송포항과 솔내, 연안류</h3>${FIGS.harbor(d)}<table class="d"><tr><th>연도</th><th>송포항 공사</th></tr><tr><td>1979</td><td>어항 지정, 북방파제 1차(검은 선)</td></tr><tr><td>${d.harborYear}</td><td>북방파제 280 m 연장(빨간 선) — 대형 어선 입항용</td></tr><tr><td>${d.harborYear+4}</td><td>방파제 북쪽에 모래가 쌓여 항 입구 준설 시작(해마다)</td></tr></table></div>`;
+  if(id==='dam') return `<div class="dcard"><h3>자료 4 · 솔내 상류 댐과 하구 모래 공급</h3>${FIGS.sandSupply(d)}<table class="d"><tr><th>연도</th><th>내용</th></tr><tr><td>${d.damYear}</td><td>솔내 상류 다목적댐 완공(유역의 약 40%를 막음)</td></tr><tr><td>1990–2001</td><td>솔내 하류 골재(모래·자갈) 채취 허가 구간 운영, 2002년 중단</td></tr></table><p class="hint" style="margin-top:6px">모래 공급량은 하천 유량과 하상 측량으로 추정한 값이라 오차가 큼(±30%).</p></div>`;
+  if(id==='grn') return `<div class="dcard"><h3>자료 5 · 남쪽 모래골해변의 돌제 (2010년 설치)</h3><div class="hint">솔밭해변에서 남쪽으로 약 3 km. 같은 연안류가 지나감. 두 사진 모두 8월.</div>${FIGS.groin(d,false)}${RUL}${FIGS.groin(d,true)}${RUL}</div>`;
+  if(id==='nour') return `<div class="dcard"><h3>자료 6 · 솔밭해변 양빈 기록</h3>${FIGS.nourChart(d)}<table class="d"><tr><th>연도</th><th>모래 양</th><th>비용</th></tr>${d.nour.map(n=>`<tr><td>${n.y}년 6월</td><td>${n.vol}천 ㎥ (다른 바다 모래 구입)</td><td>약 ${d.cost.nour}억 원</td></tr>`).join('')}</table><p class="hint" style="margin-top:6px">해마다 8월 측정선 P에서 잰 폭. 양빈 모래는 시간이 지나며 파랑에 쓸려 감.</p></div>`;
+  if(id==='typh') return `<div class="dcard"><h3>자료 7 · 솔밭 앞바다에 영향을 준 태풍</h3><table class="d"><tr><th>연도</th><th>태풍(가상 이름)</th><th>최대 파고</th><th>비고</th></tr><tr><td>2016</td><td>누리</td><td>6.1 m</td><td></td></tr><tr><td>2019</td><td>다솜</td><td>7.4 m</td><td></td></tr><tr><td>2020</td><td>바람꽃</td><td>8.2 m</td><td>두 개 연속 통과</td></tr><tr><td>2023</td><td>가람</td><td>9.0 m</td><td>해안도로 일부 파손(자료 10)</td></tr></table>
+   ${FIGS.photo(d,{width:d.w2023t,scale:d.scale.normal,label:'항공사진(도식) · 2023년 9월 2일 촬영 (태풍 가람 지나간 다음 날)'})}${RUL}<p class="hint" style="margin-top:6px">그해 8월 폭은 자료 6 그래프 참고.</p></div>`;
+  if(id==='sea') return `<div class="dcard"><h3>자료 8 · 해수면 상승 관측과 전망</h3><div class="hint">가상 자료. 실제 우리나라 동해안 관측·전망 범위를 참고해 만듦. 띠는 전망의 범위.</div>${FIGS.seaLevel()}</div>`;
+  if(id==='cost') return `<div class="dcard"><h3>자료 9 · 비용과 주민 의견</h3><table class="d"><tr><th>항목</th><th>값</th></tr><tr><td>양빈 1회 (약 4만 ㎥)</td><td>약 ${d.cost.nour}억 원</td></tr><tr><td>돌제 3기 설치</td><td>약 ${d.cost.groin}억 원 (유지 관리 연 약 2억 원)</td></tr><tr><td>해안도로 300 m + 상가 14곳 이전</td><td>약 ${d.cost.retreat}억 원 (보상 포함)</td></tr><tr><td>솔밭해수욕장 관광 수입</td><td>연 약 ${d.cost.tour}억 원</td></tr><tr><td>마을 설문 "도로·상가 이전에 반대"</td><td>${d.oppose}% (응답 212명)</td></tr><tr><td>해안도로와 해변 뒤 끝 사이 거리</td><td>약 ${d.roadGap} m (자료 1 사진에서도 확인 가능)</td></tr></table><p class="hint" style="margin-top:6px">비용은 군청 추정. 실제 공사비는 달라질 수 있음.</p></div>`;
+  if(id==='dmg') return `<div class="dcard"><h3>자료 10 · 2023년 태풍 가람 피해 기록 (군청)</h3><table class="d"><tr><td>해안도로 파손</td><td>약 40 m 구간, 노면 유실</td></tr><tr><td>복구비</td><td>약 ${d.cost.road}억 원</td></tr><tr><td>상가 침수</td><td>3곳</td></tr><tr><td>모래사장</td><td>태풍 직후 크게 줄었다가 이듬해 여름 일부 회복</td></tr></table></div>`;
+  if(id==='x1') return `<div class="dcard"><h3>자료 11 · 군산항 조석표 (2025년 8월 일부)</h3><table class="d"><tr><th>날짜</th><th>만조</th><th>간조</th><th>조차</th></tr><tr><td>8/12</td><td>05:41 · 17:58</td><td>11:52 · 23:59</td><td>6.4 m</td></tr><tr><td>8/13</td><td>06:22 · 18:39</td><td>12:31</td><td>6.8 m</td></tr><tr><td>8/14</td><td>07:05 · 19:20</td><td>00:42 · 13:12</td><td>7.0 m</td></tr></table></div>`;
+  if(id==='x2') return `<div class="dcard"><h3>자료 12 · 솔밭 월평균 강수량</h3>${FIGS.rain()}</div>`;
+  if(id==='x3') return `<div class="dcard"><h3>자료 13 · 솔밭해수욕장 수질 등급</h3><table class="d"><tr><th>연도</th><th>대장균</th><th>등급</th></tr><tr><td>2021</td><td>적합</td><td>좋음</td></tr><tr><td>2023</td><td>적합</td><td>좋음</td></tr><tr><td>2025</td><td>적합</td><td>매우 좋음</td></tr></table></div>`;
+}
+function drawData(){
+  $d.innerHTML=`<div class="kick">자료실</div><h2>솔밭해변 조사 자료</h2><div class="warn">자료에는 <b>판단에 필요 없는 자료</b>와 <b>그대로 쓰면 틀리게 되는 함정</b>이 섞여 있음. 촬영 날짜, 축척, 단위를 꼭 확인할 것.</div>
+  <div class="dlist">${DATA.map(([id,l])=>`<button data-did="${id}" class="${id===curData?'on':''}">${l}</button>`).join('')}</div><div id="dview">${dataCard(curData)}</div>`;
+}
+/* 자 */
+const rul={};
+$d.addEventListener('click',e=>{
+  const b=e.target.closest('[data-did]'); if(b){ curData=b.dataset.did; drawData(); return; }
+  const r=e.target.closest('[data-rul]'); if(r){ const svg=r.closest('.rtools').previousElementSibling; const on=!svg.classList.contains('ruling'); svg.classList.toggle('ruling',on); r.classList.toggle('on',on); r.textContent=on?'📏 자 끄기':'📏 자로 재기'; return; }
+  const svg=e.target.closest('svg.ruling'); if(svg){
+    const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    let s=rul[svg.dataset.rid||'']; if(!svg.dataset.rid){ svg.dataset.rid=Math.random().toString(36).slice(2); s=rul[svg.dataset.rid]=[]; }
+    if(s.length>=2) s.length=0; s.push(p);
+    svg.querySelectorAll('.rmark').forEach(n=>n.remove());
+    const NS='http://www.w3.org/2000/svg', add=(tag,at)=>{ const n=document.createElementNS(NS,tag); Object.entries(at).forEach(([k,v])=>n.setAttribute(k,v)); n.classList.add('rmark'); svg.appendChild(n); return n; };
+    s.forEach(q=>add('circle',{cx:q.x,cy:q.y,r:5,fill:'#d64545'}));
+    const out=svg.nextElementSibling.querySelector('.rout');
+    if(s.length===2){ add('line',{x1:s[0].x,y1:s[0].y,x2:s[1].x,y2:s[1].y,stroke:'#d64545','stroke-width':3}); const dist=Math.hypot(s[1].x-s[0].x,s[1].y-s[0].y); const t=add('text',{x:(s[0].x+s[1].x)/2+8,y:(s[0].y+s[1].y)/2-10,'font-size':18,'font-weight':700,fill:'#d64545'}); t.textContent=dist.toFixed(1)+' 단위'; out.textContent='그림 위 거리: '+dist.toFixed(1)+' 단위'; }
+    else out.textContent='두 번째 점을 누를 것';
+  }
+});
+
+/* ───────── 작성 단계 ───────── */
+const YRS=[1985,1995,2005,2015,2025];
+const CRIT=['안전 (도로·상가 피해를 막는 것)','비용 (마을이 감당할 수 있는 돈)','10년 효과','50년 지속성','이웃 해변 피해'];
+function aiText(){ const a=D.ans; return `[어떤 학생이 자료를 AI에게 맡겨 받은 답 — 일부러 그대로 옮김]
+
+항공사진을 측정한 결과 해변 폭은 1985년 ${a.w[1985]} m, 1995년 ${a.trapIf1995normal} m, 2005년 ${a.w[2005]} m, 2015년 ${a.w[2015]} m, 2025년 ${a.w[2025]} m입니다.
+2005~2015년에는 연 ${a.trap2005_15} m씩 줄었지만 2015~2025년에는 연 ${a.trap2015_25} m로 침식 속도가 크게 느려졌습니다. 해변이 스스로 안정되고 있다는 뜻입니다.
+따라서 비용이 큰 도로·상가 이전(약 ${D.cost.retreat}억 원)은 과도합니다. 돌제 3기(약 ${D.cost.groin}억 원)를 세우면 모래가 돌제 사이에 붙잡혀 해변을 확실히 지킬 수 있습니다. 돌제는 우리나라 여러 해변에서 쓰는 검증된 방법입니다.
+결론: ② 구조물을 권고합니다.`; }
+const STEPS=[
+ {t:'시작', f:()=>`<div class="kick">자연지리학 기말과제 · 개인 과제</div><h1>솔밭해변, 모래를 계속 사다 부을 것인가</h1>
+  <div class="box"><b>${esc(D.id)}</b> 학번의 자료가 만들어졌음. 수치는 학번마다 조금씩 다름 → 다른 사람의 값을 옮겨 쓰면 바로 드러남.<br>
+  <label class="f">이름 <span class="hint">PDF에만 찍히고 어디로도 보내지 않음</span></label>${tx('name','이름')}</div>
+  <div class="note"><b>진행 방법</b><br>① 의뢰서를 읽고 ② 자료를 보기 전 생각을 적은 뒤 ③ 자료실(오른쪽, 휴대폰은 위쪽 "자료실" 탭)에서 직접 재고 비교함 ④ 마지막에 권고 보고서를 쓰고 ⑤ PDF로 저장해 LMS에 제출함.</div>
+  <div class="warn"><b>꼭 지킬 것</b><br>· <b>측정·비교·판단(3~9번)은 본인이 직접</b> 할 것. 자료에는 함정이 있음.<br>· 권고 보고서(10번) 문장은 AI를 써도 됨. 단 반드시 읽고 내 판단과 맞게 고칠 것.<br>· 작성 내용은 이 브라우저에 자동 저장됨. 다른 기기·다른 브라우저로 옮기면 처음부터 다시 써야 함 → <b>PC 한 대에서 쓰기를 권장</b>. 브라우저 방문 기록 삭제·시크릿 창은 저장이 지워짐.<br>· 제출 마감: <b>12월 21일</b> (LMS).</div>`},
+ {t:'1 의뢰서', f:()=>`<div class="kick">1</div><h2>의뢰서</h2><div class="box">
+  <b>솔밭 마을 회의 → 조사원에게</b><br><br>
+  솔밭해변 모래사장이 해마다 좁아지는 중임. 2023년 태풍 가람 때는 해안도로 일부가 부서졌음.<br>
+  앞으로 10년 동안 마을이 택할 길에 대한 권고를 요청함.<br><br>
+  ① <b>양빈</b> — 모래를 사다 계속 채워 넣음<br>
+  ② <b>구조물</b> — 돌제(바다 쪽으로 뻗은 둑) 3기를 세움<br>
+  ③ <b>물러나기</b> — 해안도로 일부와 상가를 뒤쪽으로 옮기고 해변은 자연에 맡김<br><br>
+  셋을 섞거나 순서를 정한 권고도 가능함. 근거는 첨부 자료에서만 가져올 것.</div>
+  <div class="note">세 길에 <b>정답은 없음.</b> 어느 쪽을 고르든, 자료를 정확히 재고 근거와 결론이 맞물리면 좋은 보고서임. 반대로 측정이 틀리면 결론이 그럴듯해도 점수가 낮음.</div>`},
+ {t:'2 출발 전 가설', f:()=>`<div class="kick">2</div><h2>출발 전 가설</h2><p class="hint">자료를 자세히 보기 전에, 의뢰서만 읽고 드는 생각. 틀려도 감점 없음 — 나중에 11번에서 비교함.</p>
+  <label class="f">지금 가장 나아 보이는 길</label><div class="radio">${['① 양빈','② 구조물','③ 물러나기','섞기·잘 모르겠음'].map((o,i)=>`<label><input type="radio" name="h_pick" data-k="h_pick" value="${i}" ${v('h_pick')==String(i)?'checked':''}>${o}</label>`).join('')}</div>
+  <label class="f">그렇게 생각한 이유</label>${ta('h_why','두세 문장')}`},
+ {t:'3 측정', f:()=>`<div class="kick">3</div><h2>측정 — 해변이 얼마나 빨리 좁아지나</h2>
+  <p class="hint">자료 1의 항공사진 5장을 자로 잼. 측정선 P에서 소나무 숲 경계부터 물가까지. 축척 막대(50 m)도 같은 자로 재서 m로 바꿀 것.</p>
+  <table class="m"><tr><th>사진</th><th>촬영 계절</th><th>축척 막대 50 m = ? 단위</th><th>잰 폭 (단위)</th><th>폭 (m)</th><th>보정·메모</th></tr>
+  ${YRS.map(y=>`<tr><td>${y}</td><td><select data-k="m_sea_${y}"><option value=""></option>${['봄','여름','가을','겨울'].map(s=>`<option ${v('m_sea_'+y)===s?'selected':''}>${s}</option>`).join('')}</select></td><td><input type="number" step="0.1" data-k="m_sc_${y}" value="${esc(v('m_sc_'+y))}"></td><td><input type="number" step="0.1" data-k="m_px_${y}" value="${esc(v('m_px_'+y))}"></td><td><input type="number" step="0.1" data-k="m_w_${y}" value="${esc(v('m_w_'+y))}"></td><td><input type="text" data-k="m_memo_${y}" value="${esc(v('m_memo_'+y))}"></td></tr>`).join('')}</table>
+  <label class="f">보정한 값이 있다면, 무엇을 어떻게 보정했나 <span class="hint">근거 자료 번호와 함께</span></label>${ta('m_corr')}
+  <label class="f">1985→2005년 평균 후퇴 속도 (m/년)와 계산식</label>${tx('m_r1','예: (□ − □) ÷ 20 = □')}
+  <label class="f">2005→2025년 평균 후퇴 속도 (m/년)와 계산식</label>${tx('m_r2')}
+  <label class="f">지금 속도가 이어지면 해변 폭이 0이 되기까지 몇 년? 계산식과 함께</label>${tx('m_left')}`},
+ {t:'4 비교', f:()=>{ const box=(k,q,h)=>`<div class="box"><b>${q}</b><div class="hint">${h}</div><label class="f">값</label>${tx(k+'_v')}<label class="f">어느 자료의 어디에서 읽었나</label>${tx(k+'_src','예: 자료 6 그래프의 2018~2020년 점')}<label class="f">해석 <span class="hint">수업 개념으로</span></label>${ta(k+'_i')}</div>`;
+  return `<div class="kick">4</div><h2>비교</h2><p class="hint">후보는 주지 않음. 값을 직접 읽고, 그 값이 무엇을 뜻하는지 해석할 것.</p>
+  ${box('c1','방파제 연장·댐 완공 전후의 침식 속도','3번에서 잰 값과 자료 3·4를 함께 볼 것.')}
+  ${box('c2','양빈 효과가 유지된 기간과 10년 비용','자료 6·9.')}
+  ${box('c3','태풍 직후의 감소와 장기 추세','자료 6·7·10.')}
+  ${box('c4','이웃 모래골해변 돌제 전후의 변화','자료 5의 두 사진을 직접 잴 것 (측정선 N, S).')}`; }},
+ {t:'5 걸러낸 자료', f:()=>`<div class="kick">5</div><h2>걸러낸 자료와 함정</h2>
+  <label class="f">판단에 쓰지 않은 자료 <span class="hint">해당하는 것 모두</span></label>${DATA.filter(x=>!/^p\d{4}$/.test(x[0])||x[0]==='p1985').map(([id,l])=>{ const nm=id==='p1985'?'1 항공사진(5장)':l; return `<label class="chk"><input type="checkbox" data-k="x_${id}" ${v('x_'+id)?'checked':''}>${nm}</label>`; }).join('')}
+  <label class="f">쓰지 않은 이유</label>${ta('x_why')}
+  <label class="f">찾은 함정과 처리 방법 <span class="hint">어느 자료의 무엇이 왜 함정인지, 어떻게 바로잡았는지</span></label>${ta('x_trap','','big')}`},
+ {t:'6 야장', f:()=>`<div class="kick">6</div><h2>야장 — 확인한 것 · 가설 · 아직 모르는 것</h2><p class="hint">한 줄에 하나씩. 각 줄 끝에 근거 자료 번호를 붙일 것. 예: 2005년 이후 연 □ m씩 후퇴 (자료 1)</p>
+  <label class="f">확인한 것 <span class="hint">자료에서 직접 재거나 읽은 것</span></label>${ta('n0')}
+  <label class="f">가설 <span class="hint">자료가 뒷받침하지만 직접 확인하지는 못한 해석</span></label>${ta('n1')}
+  <label class="f">아직 모르는 것 <span class="hint">이 자료로는 알 수 없는 것</span></label>${ta('n2')}`},
+ {t:'7 AI 답 검토', f:()=>`<div class="kick">7</div><h2>AI 답 검토</h2><p class="hint">아래는 이 자료(당신의 학번 값)를 AI에게 통째로 맡겼을 때 나올 법한 답임. 틀린 곳을 찾아 근거와 함께 쓸 것.</p>
+  <div class="ai">${esc(aiText())}</div>
+  <label class="f">틀린 곳과 근거 <span class="hint">몇 군데인지는 알려 주지 않음</span></label>${ta('ai_rev','','big')}`},
+ {t:'8 판단 기준', f:()=>`<div class="kick">8</div><h2>판단 기준</h2><p class="hint">결론을 쓰기 전에, 무엇을 가장 중요하게 볼지 먼저 정할 것 (1~2개).</p>
+  ${CRIT.map((c,i)=>`<label class="chk"><input type="checkbox" data-k="k_${i}" ${v('k_'+i)?'checked':''}>${c}</label>`).join('')}
+  <label class="f">기타 기준</label>${tx('k_etc')}
+  <label class="f">이 기준을 고른 이유</label>${ta('k_why')}`},
+ {t:'9 권고 보고서', f:()=>`<div class="kick">9</div><h2>권고 보고서 — 마을 회의에 보내는 글</h2>
+  <div class="note">아래 순서로 A4 1쪽 안팎. <b>AI 활용 가능.</b> 단 반드시 읽고, 3~8번에서 내가 잰 값·판단과 맞게 고칠 것. 숫자가 3번과 다르면 감점.</div>
+  <ol class="hint" style="margin:6px 0 0 18px"><li>결론 — 무엇을, 언제까지 (섞기·단계 권고 가능)</li><li>근거 셋 — 각각 값과 자료 번호</li><li>내 결론에 불리한 자료와 그에 대한 답</li><li>불확실한 점과, 더 조사해야 할 것</li></ol>
+  <label class="f">권고 보고서</label>${ta('rep','','big')}`},
+ {t:'10 수업 전후', f:()=>`<div class="kick">10</div><h2>수업 전과 후</h2>
+  <label class="f">2번 출발 전 가설과 비교해 무엇이 바뀌었나 (또는 굳어졌나), 그리고 무엇 때문인가</label>${ta('pp_change')}
+  <label class="f">내가 실제로 AI를 쓰면서 AI가 틀리게 말한 것 하나 <span class="hint">무엇을 물었고, AI가 뭐라고 했고, 무엇과 대조해 틀렸음을 알았나. AI를 안 썼다면 그렇게 적을 것</span></label>${ta('pp_ai')}
+  <label class="f">이 과제를 하며 새로 보이게 된 것, 아직 설명하지 못하겠는 것</label>${ta('pp_new')}`},
+ {t:'PDF로 저장', f:()=>{ const miss=missing(); return `<div class="kick">마지막</div><h2>PDF로 저장해 LMS에 제출</h2>
+  ${miss.length?`<div class="err"><b>비어 있는 칸</b><br>${miss.map(m=>'· '+m).join('<br>')}</div>`:'<div class="note">모든 칸이 채워졌음.</div>'}
+  <div class="box">① 아래 버튼을 누름 → ② 인쇄 창에서 대상(프린터)을 <b>"PDF로 저장"</b>으로 고름 → ③ 저장한 PDF를 LMS 과제란에 올림.<br><span class="hint">휴대폰은 공유 → 인쇄 → PDF. 저장한 PDF를 열어 내용이 다 들어갔는지 꼭 확인할 것.</span></div>
+  <div class="nav"><button class="btn" data-act="pdf">PDF로 저장 (인쇄 창 열기)</button></div>`; }}
+];
+function missing(){ const m=[];
+  if(!v('name')) m.push('시작: 이름'); if(v('h_pick')==='') m.push('2: 가장 나아 보이는 길'); if(!v('h_why')) m.push('2: 이유');
+  YRS.forEach(y=>{ if(!v('m_w_'+y)) m.push(`3: ${y}년 폭`); }); ['m_r1','m_r2','m_left'].forEach((k,i)=>{ if(!v(k)) m.push('3: '+['1985→2005 속도','2005→2025 속도','남은 해'][i]); });
+  ['c1','c2','c3','c4'].forEach((c,i)=>{ if(!v(c+'_v')||!v(c+'_i')) m.push(`4: 비교 ${i+1}`); });
+  if(!v('x_trap')) m.push('5: 함정'); if(!v('n0')||!v('n1')||!v('n2')) m.push('6: 야장 세 칸'); if(!v('ai_rev')) m.push('7: AI 답 검토');
+  if(![0,1,2,3,4].some(i=>v('k_'+i))&&!v('k_etc')) m.push('8: 판단 기준'); if(!v('rep')) m.push('9: 권고 보고서'); if(!v('pp_change')||!v('pp_ai')) m.push('10: 수업 전후');
+  return m; }
+function drawForm(){
+  $f.innerHTML=`<div class="steps">${STEPS.map((s,i)=>`<button data-go="${i}" class="${i===cur?'on':''}">${s.t}</button>`).join('')}</div>${STEPS[cur].f()}
+  <div class="nav">${cur>0?'<button class="btn ghost" data-go="'+(cur-1)+'">이전</button>':''}${cur<STEPS.length-1?'<button class="btn" data-go="'+(cur+1)+'">다음</button>':''}</div>`;
+  $f.scrollTop=0; window.scrollTo(0,0);
+}
+$f.addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k) return; A[k]=e.target.type==='checkbox'?e.target.checked:e.target.value; save(); });
+$f.addEventListener('change',e=>{ const k=e.target.dataset.k; if(!k) return; A[k]=e.target.type==='checkbox'?e.target.checked:e.target.value; save(); });
+$f.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ cur=+g.dataset.go; try{localStorage.setItem(KEY+'cur_'+D.id,cur)}catch(x){} return drawForm(); }
+  const a=e.target.closest('[data-act]'); if(a&&a.dataset.act==='pdf'){ buildDoc(); window.print(); }
+  const s=e.target.closest('[data-act=start]'); });
+document.getElementById('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-pane]'); if(!b) return; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); $f.classList.toggle('hide',b.dataset.pane!=='form'); $d.classList.toggle('hide',b.dataset.pane!=='data'); });
+
+/* PDF 문서 */
+function buildDoc(){ const a=(k)=>v(k)?`<div class="a">${esc(v(k))}</div>`:'<div class="a empty">(비어 있음)</div>', q=t=>`<div class="q">${t}</div>`;
+  const picks=['① 양빈','② 구조물','③ 물러나기','섞기·잘 모르겠음'];
+  document.getElementById('doc').innerHTML=`<h1>솔밭해변 조사 보고서</h1><div class="meta">자연지리학 기말과제 · 학번 ${esc(D.id)} · 이름 ${esc(v('name'))} · 자료 확인 코드 ${D.code} · 작성 ${new Date().toLocaleDateString('ko-KR')}</div>
+  <h2>1. 출발 전 가설</h2>${q('가장 나아 보인 길')}<div class="a">${v('h_pick')!==''?picks[+v('h_pick')]:'<span class="empty">(비어 있음)</span>'}</div>${q('이유')}${a('h_why')}
+  <h2>2. 측정</h2><table><tr><th>사진</th><th>계절</th><th>축척 50 m</th><th>잰 폭(단위)</th><th>폭(m)</th><th>메모</th></tr>${YRS.map(y=>`<tr><td>${y}</td><td>${esc(v('m_sea_'+y))}</td><td>${esc(v('m_sc_'+y))}</td><td>${esc(v('m_px_'+y))}</td><td>${esc(v('m_w_'+y))}</td><td>${esc(v('m_memo_'+y))}</td></tr>`).join('')}</table>
+  ${q('보정')}${a('m_corr')}${q('1985→2005 후퇴 속도')}${a('m_r1')}${q('2005→2025 후퇴 속도')}${a('m_r2')}${q('폭이 0이 되기까지')}${a('m_left')}
+  <h2>3. 비교</h2>${['방파제·댐 전후 침식 속도','양빈 효과 기간과 10년 비용','태풍 직후 감소와 장기 추세','모래골해변 돌제 전후'].map((t,i)=>`<div class="q"><b>${i+1}) ${t}</b></div>${q('값')}${a('c'+(i+1)+'_v')}${q('출처')}${a('c'+(i+1)+'_src')}${q('해석')}${a('c'+(i+1)+'_i')}`).join('')}
+  <h2>4. 걸러낸 자료와 함정</h2>${q('쓰지 않은 자료')}<div class="a">${DATA.filter(([id])=>v('x_'+id)).map(([id,l])=>id==='p1985'?'1 항공사진':l).join(', ')||'(없음)'}</div>${q('이유')}${a('x_why')}${q('함정과 처리')}${a('x_trap')}
+  <h2>5. 야장</h2><table><tr><th>확인한 것</th><th>가설</th><th>아직 모르는 것</th></tr><tr><td style="white-space:pre-wrap">${esc(v('n0'))}</td><td style="white-space:pre-wrap">${esc(v('n1'))}</td><td style="white-space:pre-wrap">${esc(v('n2'))}</td></tr></table>
+  <h2>6. AI 답 검토</h2>${a('ai_rev')}
+  <h2>7. 판단 기준</h2><div class="a">${CRIT.filter((c,i)=>v('k_'+i)).join(', ')}${v('k_etc')?' · '+esc(v('k_etc')):''}</div>${q('이유')}${a('k_why')}
+  <h2>8. 권고 보고서</h2>${a('rep')}
+  <h2>9. 수업 전과 후</h2>${q('바뀐 것')}${a('pp_change')}${q('AI가 틀린 것')}${a('pp_ai')}${q('새로 보이게 된 것·아직 모르는 것')}${a('pp_new')}`; }
+
+/* 시작: 학번 입력 */
+function startScreen(msg){
+  $f.innerHTML=`<div style="max-width:440px;margin:60px auto"><div class="kick">자연지리학 기말과제</div><h1>솔밭해변 조사 보고서</h1>
+  <p class="hint" style="margin:10px 0 18px">학번을 넣으면 내 자료가 만들어짐. 같은 학번은 언제 열어도 같은 자료가 나옴. 학번은 이 브라우저 안에서만 쓰이고 어디로도 보내지 않음.</p>
+  <input type="text" id="sid" inputmode="numeric" placeholder="학번" style="font-size:20px;text-align:center">${msg?`<div class="err">${msg}</div>`:''}
+  <button class="btn" id="go" style="width:100%;margin-top:12px">시작</button></div>`;
+  $d.innerHTML='<p class="hint" style="padding:40px">학번을 넣으면 자료가 나타남.</p>';
+  const go=()=>{ const id=document.getElementById('sid').value.trim(); if(!/^\d{6,12}$/.test(id)) return startScreen('학번은 숫자 6~12자리로 넣을 것.'); begin(id); };
+  document.getElementById('go').onclick=go; document.getElementById('sid').onkeydown=e=>{ if(e.key==='Enter') go(); };
+}
+function begin(id){ D=SOLBAT.gen(id); A=load(id); try{ cur=+(localStorage.getItem(KEY+'cur_'+id)||0); localStorage.setItem(KEY+'last',id); }catch(e){}
+  document.getElementById('who').innerHTML=`학번 ${esc(id)} · <a href="#" id="chg" style="color:var(--sub)">다른 학번</a>`;
+  document.getElementById('chg').onclick=e=>{ e.preventDefault(); try{localStorage.removeItem(KEY+'last')}catch(x){} location.reload(); };
+  drawForm(); drawData(); }
+let last=null; try{ last=localStorage.getItem(KEY+'last'); }catch(e){}
+if(last) begin(last); else startScreen();
+</script></body></html>
