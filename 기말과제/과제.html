@@ -84,7 +84,7 @@ const DATA=[
  ['x1','11 군산 조석표'],['x2','12 솔밭 강수량'],['x3','13 해수욕장 수질']];
 const PH={1985:[8,'1985년 8월 12일'],1995:[8,'1995년 8월 9일'],2005:[8,'2005년 8월 17일'],2015:[2,'2015년 2월 6일'],2025:[8,'2025년 8월 14일']};
 function photoFig(y){ return FIGS.photo(D,{width:D.ans.w[y],scale:y===1995?D.scale.y1995:D.scale.normal,label:`항공사진(도식) · ${PH[y][1]} 촬영`}); }
-const RUL=`<div class="rtools"><button data-rul>📏 자로 재기</button><span class="rout"></span><span class="hint">자를 켜고 그림에서 두 점을 누르면 두 점 사이의 그림 위 거리(단위)가 나옴. 축척 막대도 같은 자로 재서 m로 바꿀 것.</span></div>`;
+const RUL=`<div class="rtools"><button data-rul>📏 자로 재기</button><button data-rclr>점 지우기</button><span class="rout"></span><span class="hint">자를 켜고 그림에서 두 점을 누르면 두 점 사이의 그림 위 거리(단위)가 나옴. 한 번 더 누르면 지워짐. 축척 막대도 같은 자로 재서 m로 바꿀 것.</span></div>`;
 function dataCard(id){
   const d=D;
   if(/^p\d{4}$/.test(id)){ const y=+id.slice(1); return `<div class="dcard"><h3>자료 1 · 솔밭해변 항공사진 ${y}</h3><div class="hint">국토지리정보원 항공사진을 도식으로 다시 그림(가상). 해변 폭은 측정선 P에서 소나무 숲 경계부터 물가까지로 잼.</div>${photoFig(y)}${RUL}</div>`; }
@@ -111,11 +111,13 @@ const rul={};
 $d.addEventListener('click',e=>{
   const b=e.target.closest('[data-did]'); if(b){ curData=b.dataset.did; drawData(); return; }
   const r=e.target.closest('[data-rul]'); if(r){ const svg=r.closest('.rtools').previousElementSibling; const on=!svg.classList.contains('ruling'); svg.classList.toggle('ruling',on); r.classList.toggle('on',on); r.textContent=on?'📏 자 끄기':'📏 자로 재기'; return; }
+  const rc=e.target.closest('[data-rclr]'); if(rc){ const sv=rc.closest('.rtools').previousElementSibling; sv.querySelectorAll('.rmark').forEach(n=>n.remove()); if(sv.dataset.rid) rul[sv.dataset.rid].length=0; rc.parentElement.querySelector('.rout').textContent=''; return; }
   const svg=e.target.closest('svg.ruling'); if(svg){
     const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
     let s=rul[svg.dataset.rid||'']; if(!svg.dataset.rid){ svg.dataset.rid=Math.random().toString(36).slice(2); s=rul[svg.dataset.rid]=[]; }
-    if(s.length>=2) s.length=0; s.push(p);
     svg.querySelectorAll('.rmark').forEach(n=>n.remove());
+    if(s.length>=2){ s.length=0; svg.nextElementSibling.querySelector('.rout').textContent='지움 — 다시 첫 점을 누를 것'; return; } // 세 번째 누름 = 지우기
+    s.push(p);
     const NS='http://www.w3.org/2000/svg', add=(tag,at)=>{ const n=document.createElementNS(NS,tag); Object.entries(at).forEach(([k,v])=>n.setAttribute(k,v)); n.classList.add('rmark'); svg.appendChild(n); return n; };
     s.forEach(q=>add('circle',{cx:q.x,cy:q.y,r:5,fill:'#d64545'}));
     const out=svg.nextElementSibling.querySelector('.rout');
@@ -138,7 +140,7 @@ const STEPS=[
   <div class="box"><b>${esc(D.id)}</b> 학번의 자료가 만들어졌음. 수치는 학번마다 조금씩 다름 → 다른 사람의 값을 옮겨 쓰면 바로 드러남.<br>
   <label class="f">이름 <span class="hint">PDF에만 찍히고 어디로도 보내지 않음</span></label>${tx('name','이름')}</div>
   <div class="note"><b>진행 방법</b><br>① 의뢰서를 읽고 ② 자료를 보기 전 생각을 적은 뒤 ③ 자료실(오른쪽, 휴대폰은 위쪽 "자료실" 탭)에서 직접 재고 비교함 ④ 마지막에 권고 보고서를 쓰고 ⑤ PDF로 저장해 LMS에 제출함.</div>
-  <div class="warn"><b>꼭 지킬 것</b><br>· <b>측정·비교·판단(3~9번)은 본인이 직접</b> 할 것. 자료에는 함정이 있음.<br>· 권고 보고서(10번) 문장은 AI를 써도 됨. 단 반드시 읽고 내 판단과 맞게 고칠 것.<br>· 작성 내용은 이 브라우저에 자동 저장됨. 다른 기기·다른 브라우저로 옮기면 처음부터 다시 써야 함 → <b>PC 한 대에서 쓰기를 권장</b>. 브라우저 방문 기록 삭제·시크릿 창은 저장이 지워짐.<br>· 제출 마감: <b>12월 21일</b> (LMS).</div>`},
+  <div class="warn"><b>꼭 지킬 것</b><br>· <b>측정·비교·판단(3~7번)은 본인이 직접</b> 할 것. 자료에는 함정이 있음.<br>· 권고 보고서(8번) 문장은 AI를 써도 됨. 단 반드시 읽고 내 판단과 맞게 고칠 것.<br>· 작성 내용은 이 브라우저에 자동 저장됨. 다른 기기·다른 브라우저로 옮기면 처음부터 다시 써야 함 → <b>PC 한 대에서 쓰기를 권장</b>. 브라우저 방문 기록 삭제·시크릿 창은 저장이 지워짐.<br>· 제출 마감: <b>12월 21일</b> (LMS).</div>`},
  {t:'1 의뢰서', f:()=>`<div class="kick">1</div><h2>의뢰서</h2><div class="box">
   <b>솔밭 마을 회의 → 조사원에게</b><br><br>
   솔밭해변 모래사장이 해마다 좁아지는 중임. 2023년 태풍 가람 때는 해안도로 일부가 부서졌음.<br>
@@ -148,7 +150,7 @@ const STEPS=[
   ③ <b>물러나기</b> — 해안도로 일부와 상가를 뒤쪽으로 옮기고 해변은 자연에 맡김<br><br>
   셋을 섞거나 순서를 정한 권고도 가능함. 근거는 첨부 자료에서만 가져올 것.</div>
   <div class="note">세 길에 <b>정답은 없음.</b> 어느 쪽을 고르든, 자료를 정확히 재고 근거와 결론이 맞물리면 좋은 보고서임. 반대로 측정이 틀리면 결론이 그럴듯해도 점수가 낮음.</div>`},
- {t:'2 출발 전 가설', f:()=>`<div class="kick">2</div><h2>출발 전 가설</h2><p class="hint">자료를 자세히 보기 전에, 의뢰서만 읽고 드는 생각. 틀려도 감점 없음 — 나중에 11번에서 비교함.</p>
+ {t:'2 출발 전 가설', f:()=>`<div class="kick">2</div><h2>출발 전 가설</h2><p class="hint">자료를 자세히 보기 전에, 의뢰서만 읽고 드는 생각. 틀려도 감점 없음 — 나중에 9번에서 비교함.</p>
   <label class="f">지금 가장 나아 보이는 길</label><div class="radio">${['① 양빈','② 구조물','③ 물러나기','섞기·잘 모르겠음'].map((o,i)=>`<label><input type="radio" name="h_pick" data-k="h_pick" value="${i}" ${v('h_pick')==String(i)?'checked':''}>${o}</label>`).join('')}</div>
   <label class="f">그렇게 생각한 이유</label>${ta('h_why','두세 문장')}`},
  {t:'3 측정', f:()=>`<div class="kick">3</div><h2>측정 — 해변이 얼마나 빨리 좁아지나</h2>
@@ -169,22 +171,18 @@ const STEPS=[
   <label class="f">판단에 쓰지 않은 자료 <span class="hint">해당하는 것 모두</span></label>${DATA.filter(x=>!/^p\d{4}$/.test(x[0])||x[0]==='p1985').map(([id,l])=>{ const nm=id==='p1985'?'1 항공사진(5장)':l; return `<label class="chk"><input type="checkbox" data-k="x_${id}" ${v('x_'+id)?'checked':''}>${nm}</label>`; }).join('')}
   <label class="f">쓰지 않은 이유</label>${ta('x_why')}
   <label class="f">찾은 함정과 처리 방법 <span class="hint">어느 자료의 무엇이 왜 함정인지, 어떻게 바로잡았는지</span></label>${ta('x_trap','','big')}`},
- {t:'6 야장', f:()=>`<div class="kick">6</div><h2>야장 — 확인한 것 · 가설 · 아직 모르는 것</h2><p class="hint">한 줄에 하나씩. 각 줄 끝에 근거 자료 번호를 붙일 것. 예: 2005년 이후 연 □ m씩 후퇴 (자료 1)</p>
-  <label class="f">확인한 것 <span class="hint">자료에서 직접 재거나 읽은 것</span></label>${ta('n0')}
-  <label class="f">가설 <span class="hint">자료가 뒷받침하지만 직접 확인하지는 못한 해석</span></label>${ta('n1')}
-  <label class="f">아직 모르는 것 <span class="hint">이 자료로는 알 수 없는 것</span></label>${ta('n2')}`},
- {t:'7 AI 답 검토', f:()=>`<div class="kick">7</div><h2>AI 답 검토</h2><p class="hint">아래는 이 자료(당신의 학번 값)를 AI에게 통째로 맡겼을 때 나올 법한 답임. 틀린 곳을 찾아 근거와 함께 쓸 것.</p>
+ {t:'6 AI 답 검토', f:()=>`<div class="kick">6</div><h2>AI 답 검토</h2><p class="hint">아래는 이 자료(당신의 학번 값)를 AI에게 통째로 맡겼을 때 나올 법한 답임. 틀린 곳을 찾아 근거와 함께 쓸 것.</p>
   <div class="ai">${esc(aiText())}</div>
   <label class="f">틀린 곳과 근거 <span class="hint">몇 군데인지는 알려 주지 않음</span></label>${ta('ai_rev','','big')}`},
- {t:'8 판단 기준', f:()=>`<div class="kick">8</div><h2>판단 기준</h2><p class="hint">결론을 쓰기 전에, 무엇을 가장 중요하게 볼지 먼저 정할 것 (1~2개).</p>
+ {t:'7 판단 기준', f:()=>`<div class="kick">7</div><h2>판단 기준</h2><p class="hint">결론을 쓰기 전에, 무엇을 가장 중요하게 볼지 먼저 정할 것 (1~2개).</p>
   ${CRIT.map((c,i)=>`<label class="chk"><input type="checkbox" data-k="k_${i}" ${v('k_'+i)?'checked':''}>${c}</label>`).join('')}
   <label class="f">기타 기준</label>${tx('k_etc')}
   <label class="f">이 기준을 고른 이유</label>${ta('k_why')}`},
- {t:'9 권고 보고서', f:()=>`<div class="kick">9</div><h2>권고 보고서 — 마을 회의에 보내는 글</h2>
-  <div class="note">아래 순서로 A4 1쪽 안팎. <b>AI 활용 가능.</b> 단 반드시 읽고, 3~8번에서 내가 잰 값·판단과 맞게 고칠 것. 숫자가 3번과 다르면 감점.</div>
-  <ol class="hint" style="margin:6px 0 0 18px"><li>결론 — 무엇을, 언제까지 (섞기·단계 권고 가능)</li><li>근거 셋 — 각각 값과 자료 번호</li><li>내 결론에 불리한 자료와 그에 대한 답</li><li>불확실한 점과, 더 조사해야 할 것</li></ol>
+ {t:'8 권고 보고서', f:()=>`<div class="kick">8</div><h2>권고 보고서 — 마을 회의에 보내는 글</h2>
+  <div class="note">아래 순서로 A4 1쪽 안팎. <b>AI 활용 가능.</b> 단 반드시 읽고, 3~7번에서 내가 잰 값·판단과 맞게 고칠 것. 숫자가 3번과 다르면 감점.</div>
+  <ol class="hint" style="margin:6px 0 0 18px"><li>결론 — 무엇을, 언제까지 (섞기·단계 권고 가능)</li><li>근거 셋 — 각각 값과 자료 번호</li><li>내 결론에 불리한 자료와 그에 대한 답</li><li>불확실한 점 — 자료로 확인한 것과 추정한 것을 구분하고, 이 자료로는 알 수 없는 것과 더 조사해야 할 것</li></ol>
   <label class="f">권고 보고서</label>${ta('rep','','big')}`},
- {t:'10 수업 전후', f:()=>`<div class="kick">10</div><h2>수업 전과 후</h2>
+ {t:'9 수업 전후', f:()=>`<div class="kick">9</div><h2>수업 전과 후</h2>
   <label class="f">2번 출발 전 가설과 비교해 무엇이 바뀌었나 (또는 굳어졌나), 그리고 무엇 때문인가</label>${ta('pp_change')}
   <label class="f">내가 실제로 AI를 쓰면서 AI가 틀리게 말한 것 하나 <span class="hint">무엇을 물었고, AI가 뭐라고 했고, 무엇과 대조해 틀렸음을 알았나. AI를 안 썼다면 그렇게 적을 것</span></label>${ta('pp_ai')}
   <label class="f">이 과제를 하며 새로 보이게 된 것, 아직 설명하지 못하겠는 것</label>${ta('pp_new')}`},
@@ -197,8 +195,8 @@ function missing(){ const m=[];
   if(!v('name')) m.push('시작: 이름'); if(v('h_pick')==='') m.push('2: 가장 나아 보이는 길'); if(!v('h_why')) m.push('2: 이유');
   YRS.forEach(y=>{ if(!v('m_w_'+y)) m.push(`3: ${y}년 폭`); }); ['m_r1','m_r2','m_left'].forEach((k,i)=>{ if(!v(k)) m.push('3: '+['1985→2005 속도','2005→2025 속도','남은 해'][i]); });
   ['c1','c2','c3','c4'].forEach((c,i)=>{ if(!v(c+'_v')||!v(c+'_i')) m.push(`4: 비교 ${i+1}`); });
-  if(!v('x_trap')) m.push('5: 함정'); if(!v('n0')||!v('n1')||!v('n2')) m.push('6: 야장 세 칸'); if(!v('ai_rev')) m.push('7: AI 답 검토');
-  if(![0,1,2,3,4].some(i=>v('k_'+i))&&!v('k_etc')) m.push('8: 판단 기준'); if(!v('rep')) m.push('9: 권고 보고서'); if(!v('pp_change')||!v('pp_ai')) m.push('10: 수업 전후');
+  if(!v('x_trap')) m.push('5: 함정'); if(!v('ai_rev')) m.push('6: AI 답 검토');
+  if(![0,1,2,3,4].some(i=>v('k_'+i))&&!v('k_etc')) m.push('7: 판단 기준'); if(!v('rep')) m.push('8: 권고 보고서'); if(!v('pp_change')||!v('pp_ai')) m.push('9: 수업 전후');
   return m; }
 function drawForm(){
   $f.innerHTML=`<div class="steps">${STEPS.map((s,i)=>`<button data-go="${i}" class="${i===cur?'on':''}">${s.t}</button>`).join('')}</div>${STEPS[cur].f()}
@@ -221,11 +219,10 @@ function buildDoc(){ const a=(k)=>v(k)?`<div class="a">${esc(v(k))}</div>`:'<div
   ${q('보정')}${a('m_corr')}${q('1985→2005 후퇴 속도')}${a('m_r1')}${q('2005→2025 후퇴 속도')}${a('m_r2')}${q('폭이 0이 되기까지')}${a('m_left')}
   <h2>3. 비교</h2>${['방파제·댐 전후 침식 속도','양빈 효과 기간과 10년 비용','태풍 직후 감소와 장기 추세','모래골해변 돌제 전후'].map((t,i)=>`<div class="q"><b>${i+1}) ${t}</b></div>${q('값')}${a('c'+(i+1)+'_v')}${q('출처')}${a('c'+(i+1)+'_src')}${q('해석')}${a('c'+(i+1)+'_i')}`).join('')}
   <h2>4. 걸러낸 자료와 함정</h2>${q('쓰지 않은 자료')}<div class="a">${DATA.filter(([id])=>v('x_'+id)).map(([id,l])=>id==='p1985'?'1 항공사진':l).join(', ')||'(없음)'}</div>${q('이유')}${a('x_why')}${q('함정과 처리')}${a('x_trap')}
-  <h2>5. 야장</h2><table><tr><th>확인한 것</th><th>가설</th><th>아직 모르는 것</th></tr><tr><td style="white-space:pre-wrap">${esc(v('n0'))}</td><td style="white-space:pre-wrap">${esc(v('n1'))}</td><td style="white-space:pre-wrap">${esc(v('n2'))}</td></tr></table>
-  <h2>6. AI 답 검토</h2>${a('ai_rev')}
-  <h2>7. 판단 기준</h2><div class="a">${CRIT.filter((c,i)=>v('k_'+i)).join(', ')}${v('k_etc')?' · '+esc(v('k_etc')):''}</div>${q('이유')}${a('k_why')}
-  <h2>8. 권고 보고서</h2>${a('rep')}
-  <h2>9. 수업 전과 후</h2>${q('바뀐 것')}${a('pp_change')}${q('AI가 틀린 것')}${a('pp_ai')}${q('새로 보이게 된 것·아직 모르는 것')}${a('pp_new')}`; }
+  <h2>5. AI 답 검토</h2>${a('ai_rev')}
+  <h2>6. 판단 기준</h2><div class="a">${CRIT.filter((c,i)=>v('k_'+i)).join(', ')}${v('k_etc')?' · '+esc(v('k_etc')):''}</div>${q('이유')}${a('k_why')}
+  <h2>7. 권고 보고서</h2>${a('rep')}
+  <h2>8. 수업 전과 후</h2>${q('바뀐 것')}${a('pp_change')}${q('AI가 틀린 것')}${a('pp_ai')}${q('새로 보이게 된 것·아직 모르는 것')}${a('pp_new')}`; }
 
 /* 시작: 학번 입력 */
 function startScreen(msg){

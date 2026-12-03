@@ -16,16 +16,21 @@
     const sp = shore(xw, H, yP);
     let s = `<svg viewBox="0 0 ${W} ${H}" class="fig" data-ruler="1" xmlns="http://www.w3.org/2000/svg">`;
     s += `<rect width="${W}" height="${H}" fill="${C.land}"/>`;
-    for (let i = 0; i < 46; i++) { const x = 14 + ((i * 7919) % 997) / 997 * (xr - 44), y = 50 + ((i * 104729) % 991) / 991 * (H - 70); s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${8 + (i % 4) * 3}" fill="${C.forest}"/>`; }
+    // 도로 왼쪽: 마을·밭(옅은 색), 도로, 도로와 모래사장 사이: 소나무 숲
+    for (let i = 0; i < 9; i++) s += `<rect x="${20 + (i % 3) * ((xr - 60) / 3)}" y="${40 + Math.floor(i / 3) * 130}" width="${(xr - 80) / 3}" height="100" fill="#e3ecd2" stroke="#d2dcc0"/>`;
+    s += T((xr - 16) / 2, H - 40, '마을·밭', { size: 13, anchor: 'middle', fill: C.sub });
     s += `<rect x="${xr - 16}" y="0" width="16" height="${H}" fill="${C.road}"/><line x1="${xr - 8}" y1="0" x2="${xr - 8}" y2="${H}" stroke="#fff" stroke-dasharray="14 12" stroke-width="2"/>`;
-    s += `<rect x="${xr}" y="0" width="${X0 - xr}" height="${H}" fill="${C.forest}" opacity=".55"/>`;
+    s += `<rect x="${xr}" y="0" width="${X0 - xr}" height="${H}" fill="#b5d19f"/>`;
+    for (let i = 0; i < 40; i++) { const x = xr + 6 + ((i * 7919) % 997) / 997 * (X0 - xr - 12), y = 8 + i * (H - 16) / 40; s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${5 + (i % 3) * 2}" fill="#6f9e5a"/>`; }
     s += `<path d="${sp} L${W},${H} L${W},0 Z" fill="${C.sea}"/>`;
     s += `<path d="M${X0},0 L${X0},${H} ${sp.replace('M', 'L').split(' ').reverse().join(' ')} Z" fill="${C.sand}"/>`;
     s += `<path d="${sp}" fill="none" stroke="${C.sea2}" stroke-width="3"/>`;
     for (let k = 1; k <= 3; k++) s += `<path d="${shore(xw + 30 * k, H, yP, 9)}" fill="none" stroke="#fff" stroke-width="1.5" opacity="${0.8 - k * 0.2}"/>`;
     s += `<line x1="${xr - 40}" y1="${yP}" x2="${Math.min(W - 20, xw + 160)}" y2="${yP}" stroke="${C.red}" stroke-width="2" stroke-dasharray="8 6"/>${T(xr - 36, yP - 8, '측정선 P', { fill: C.red, size: 14, bold: 1 })}`;
     s += T(xr - 8, 22, '해안도로', { size: 12, anchor: 'middle', fill: C.sub });
-    s += T(X0 - 6, H - 12, '소나무 숲 경계', { size: 12, anchor: 'end', fill: C.sub });
+    s += `<line x1="${X0}" y1="0" x2="${X0}" y2="${H}" stroke="#2e6b3a" stroke-width="3"/>`;
+    s += `<rect x="${X0 - 92}" y="${H - 64}" width="184" height="24" fill="#fff" opacity=".92" rx="4"/>` + T(X0, H - 47, '◀ 소나무 숲 │ 모래사장 ▶', { size: 13, anchor: 'middle', fill: '#2e6b3a', bold: 1 });
+    s += T(X0 + 6, yP + 24, '숲 경계(폭 재는 기준)', { size: 12, fill: '#2e6b3a', bold: 1 });
     s += T(W - 60, 40, '바다', { size: 16, fill: '#3b6d99' });
     s += north(W - 40, 80) + scaleBar(24, H - 22, o.scale);
     s += `<rect x="16" y="12" width="${o.label.length * 15 + 20}" height="30" fill="#fff" opacity=".9" rx="4"/>${T(26, 33, o.label, { bold: 1 })}`;
@@ -97,11 +102,13 @@
     }
     let s = `<svg viewBox="0 0 ${W} ${H}" class="fig" data-ruler="1" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="${C.land}"/>`;
     s += `<rect x="${X0 - 30}" y="0" width="30" height="${H}" fill="${C.forest}"/>`;
+    const gl = `<line x1="${X0}" y1="0" x2="${X0}" y2="${H}" stroke="#2e6b3a" stroke-width="3"/>` + T(X0 - 6, H - 50, '숲 경계(기준)', { size: 12, anchor: 'end', fill: '#2e6b3a', bold: 1 });
     s += `<path d="${p} L${W},${H} L${W},0 Z" fill="${C.sea}"/>`;
     s += `<path d="M${X0},0 L${X0},${H} ${p.replace('M', 'L').split(' ').reverse().join(' ')} Z" fill="${C.sand}"/>`;
     s += `<path d="${p}" fill="none" stroke="${C.sea2}" stroke-width="3"/>`;
     if (after) s += `<rect x="${X0}" y="${yG - 6}" width="${(d.groin.before + 40) * upm}" height="12" fill="#7a7a7a"/>` + T(X0 + (d.groin.before + 42) * upm, yG + 5, '돌제', { bold: 1 });
     [[120, '측정선 N (돌제 북쪽)'], [330, '측정선 S (돌제 남쪽)']].forEach(([y, l]) => { s += `<line x1="${X0 - 40}" y1="${y}" x2="${W - 40}" y2="${y}" stroke="${C.red}" stroke-width="2" stroke-dasharray="8 6"/>` + T(X0 + 6, y - 8, l, { fill: C.red, size: 13, bold: 1 }); });
+    s += gl;
     s += north(W - 40, 70) + scaleBar(24, H - 20, d.scale.normal);
     const lab = after ? '모래골해변 · 2020년 8월 (돌제 설치 10년 뒤)' : '모래골해변 · 2010년 8월 (돌제 설치 직전)';
     s += `<rect x="16" y="12" width="${lab.length * 14 + 20}" height="30" fill="#fff" opacity=".9" rx="4"/>` + T(26, 33, lab, { bold: 1 });
