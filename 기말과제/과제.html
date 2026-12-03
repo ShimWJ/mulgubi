@@ -54,6 +54,7 @@ table.d{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}tab
   #doc h1{font-size:17pt}#doc h2{font-size:12.5pt;margin:14pt 0 4pt;border-bottom:1px solid #999;padding-bottom:2pt}
   #doc .q{color:#555;font-size:9.5pt;margin-top:6pt}#doc .a{white-space:pre-wrap;margin:2pt 0 4pt}
   #doc table{width:100%;border-collapse:collapse;font-size:9.5pt}#doc th,#doc td{border:1px solid #999;padding:3pt 4pt;text-align:left}
+  #doc h2,#doc .q{break-after:avoid;page-break-after:avoid}#doc .a{orphans:3;widows:3}#doc tr{break-inside:avoid}
   #doc .empty{color:#c00}
   #doc .meta{font-size:9.5pt;color:#444}
 }
@@ -135,6 +136,17 @@ function aiText(){ const a=D.ans; return `[어떤 학생이 자료를 AI에게 �
 2005~2015년에는 연 ${a.trap2005_15} m씩 줄었지만 2015~2025년에는 연 ${a.trap2015_25} m로 침식 속도가 크게 느려졌습니다. 해변이 스스로 안정되고 있다는 뜻입니다.
 따라서 비용이 큰 도로·상가 이전(약 ${D.cost.retreat}억 원)은 과도합니다. 돌제 3기(약 ${D.cost.groin}억 원)를 세우면 모래가 돌제 사이에 붙잡혀 해변을 확실히 지킬 수 있습니다. 돌제는 우리나라 여러 해변에서 쓰는 검증된 방법입니다.
 결론: ② 구조물을 권고합니다.`; }
+const REP=[['rep_1','① 결론','무엇을, 언제까지. 섞기·단계 권고 가능. 두세 문장'],['rep_2','② 근거 셋','근거마다 내가 잰 값과 자료 번호'],['rep_3','③ 내 결론에 불리한 자료와 그에 대한 답','반대 근거를 하나 이상 들고, 그래도 이 결론인 이유'],['rep_4','④ 불확실한 점','자료로 확인한 것 / 추정한 것 / 이 자료로는 알 수 없어 더 조사할 것']];
+function packText(){ const s=k=>v(k)||'(비어 있음)', L=[];
+  L.push('[솔밭해변 조사 — 내가 자료에서 직접 잰 값과 판단. 아래 값만 쓰고, 여기에 없는 숫자나 사실은 만들지 말 것]');
+  L.push('의뢰: 솔밭 마을 회의가 앞으로 10년 동안 ① 양빈(모래 채워 넣기) ② 돌제 3기 설치 ③ 해안도로·상가를 뒤로 옮기기 중 무엇을 택할지 권고를 요청함.');
+  L.push('','■ 해변 폭 측정 (측정선 P)'); YRS.forEach(y=>L.push(`- ${y}년: ${v('m_w_'+y)?v('m_w_'+y)+' m':'(비어 있음)'} (${v('m_sea_'+y)||'계절 미기입'})${v('m_memo_'+y)?' — '+v('m_memo_'+y):''}`));
+  L.push('- 보정: '+s('m_corr'),'- 1985→2005 후퇴 속도: '+s('m_r1'),'- 2005→2025 후퇴 속도: '+s('m_r2'),'- 폭이 0이 되기까지: '+s('m_left'));
+  L.push('','■ 비교'); ['방파제·댐 전후 침식 속도','양빈 효과 기간과 10년 비용','태풍 직후 감소와 장기 추세','모래골해변 돌제 전후'].forEach((t,i)=>{ const c='c'+(i+1); L.push(`${i+1}) ${t}`,'   값: '+s(c+'_v'),'   출처: '+s(c+'_src'),'   해석: '+s(c+'_i')); });
+  L.push('','■ 쓰지 않은 자료: '+(DATA.filter(([id])=>v('x_'+id)).map(([id,l])=>id==='p1985'?'1 항공사진':l).join(', ')||'없음'),'   이유: '+s('x_why'),'■ 자료의 함정과 처리: '+s('x_trap'));
+  L.push('','■ 내 판단 기준: '+([...CRIT.filter((c,i)=>v('k_'+i)),v('k_etc')].filter(Boolean).join(', ')||'(비어 있음)'),'   이유: '+s('k_why'));
+  L.push('','■ 요청','위 내용만 근거로, 마을 주민이 읽을 권고 보고서 문장을 다듬어 줘. A4 1쪽 안팎. 네 항목: ① 결론(무엇을, 언제까지) ② 근거 셋(값과 자료 번호) ③ 내 결론에 불리한 자료와 그에 대한 답 ④ 불확실한 점(확인한 것 / 추정한 것 / 알 수 없는 것). 숫자는 위 값 그대로 쓰고, 내 판단 기준과 결론은 바꾸지 말 것.');
+  return L.join('\n'); }
 const STEPS=[
  {t:'시작', f:()=>`<div class="kick">자연지리학 기말과제 · 개인 과제</div><h1>솔밭해변, 모래를 계속 사다 부을 것인가</h1>
   <div class="box"><b>${esc(D.id)}</b> 학번의 자료가 만들어졌음. 수치는 학번마다 조금씩 다름 → 다른 사람의 값을 옮겨 쓰면 바로 드러남.<br>
@@ -179,9 +191,10 @@ const STEPS=[
   <label class="f">기타 기준</label>${tx('k_etc')}
   <label class="f">이 기준을 고른 이유</label>${ta('k_why')}`},
  {t:'8 권고 보고서', f:()=>`<div class="kick">8</div><h2>권고 보고서 — 마을 회의에 보내는 글</h2>
-  <div class="note">아래 순서로 A4 1쪽 안팎. <b>AI 활용 가능.</b> 단 반드시 읽고, 3~7번에서 내가 잰 값·판단과 맞게 고칠 것. 숫자가 3번과 다르면 감점.</div>
-  <ol class="hint" style="margin:6px 0 0 18px"><li>결론 — 무엇을, 언제까지 (섞기·단계 권고 가능)</li><li>근거 셋 — 각각 값과 자료 번호</li><li>내 결론에 불리한 자료와 그에 대한 답</li><li>불확실한 점 — 자료로 확인한 것과 추정한 것을 구분하고, 이 자료로는 알 수 없는 것과 더 조사해야 할 것</li></ol>
-  <label class="f">권고 보고서</label>${ta('rep','','big')}`},
+  <div class="note">네 항목을 차례로 채우면 보고서가 됨. 합쳐서 A4 1쪽 안팎. 읽는 사람은 마을 주민 — 전문 용어는 풀어 쓸 것.<br><b>AI 활용 가능.</b> 단 반드시 읽고, 3~7번에서 내가 잰 값·판단과 맞게 고칠 것. 숫자가 3번과 다르면 감점.</div>
+  <div class="box"><b>AI에게 줄 내 자료 정리본</b><div class="hint">3~7번에 쓴 내용을 한 덩어리로 모음. AI로 문장을 다듬을 때 통째로 복사해 붙이면 됨. 앞 칸을 고쳤으면 다시 만들 것.</div>
+  <div class="nav" style="margin-top:10px"><button class="btn ghost" data-act="pack">정리본 만들기</button><button class="btn ghost" data-act="copy">복사</button><span class="hint" id="packmsg" style="align-self:center"></span></div><textarea id="pack" readonly class="big" style="display:none;margin-top:10px;font-size:13.5px"></textarea></div>
+  ${REP.map(([k,t,h])=>`<label class="f">${t} <span class="hint">${h}</span></label>${ta(k,'',k==='rep_2'?'big':'')}`).join('')}`},
  {t:'9 수업 전후', f:()=>`<div class="kick">9</div><h2>수업 전과 후</h2>
   <label class="f">2번 출발 전 가설과 비교해 무엇이 바뀌었나 (또는 굳어졌나), 그리고 무엇 때문인가</label>${ta('pp_change')}
   <label class="f">내가 실제로 AI를 쓰면서 AI가 틀리게 말한 것 하나 <span class="hint">무엇을 물었고, AI가 뭐라고 했고, 무엇과 대조해 틀렸음을 알았나. AI를 안 썼다면 그렇게 적을 것</span></label>${ta('pp_ai')}
@@ -196,7 +209,7 @@ function missing(){ const m=[];
   YRS.forEach(y=>{ if(!v('m_w_'+y)) m.push(`3: ${y}년 폭`); }); ['m_r1','m_r2','m_left'].forEach((k,i)=>{ if(!v(k)) m.push('3: '+['1985→2005 속도','2005→2025 속도','남은 해'][i]); });
   ['c1','c2','c3','c4'].forEach((c,i)=>{ if(!v(c+'_v')||!v(c+'_i')) m.push(`4: 비교 ${i+1}`); });
   if(!v('x_trap')) m.push('5: 함정'); if(!v('ai_rev')) m.push('6: AI 답 검토');
-  if(![0,1,2,3,4].some(i=>v('k_'+i))&&!v('k_etc')) m.push('7: 판단 기준'); if(!v('rep')) m.push('8: 권고 보고서'); if(!v('pp_change')||!v('pp_ai')) m.push('9: 수업 전후');
+  if(![0,1,2,3,4].some(i=>v('k_'+i))&&!v('k_etc')) m.push('7: 판단 기준'); REP.forEach(([k,t])=>{ if(!v(k)) m.push('8: '+t); }); if(!v('pp_change')||!v('pp_ai')) m.push('9: 수업 전후');
   return m; }
 function drawForm(){
   $f.innerHTML=`<div class="steps">${STEPS.map((s,i)=>`<button data-go="${i}" class="${i===cur?'on':''}">${s.t}</button>`).join('')}</div>${STEPS[cur].f()}
@@ -207,6 +220,10 @@ $f.addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k) return; A[k]
 $f.addEventListener('change',e=>{ const k=e.target.dataset.k; if(!k) return; A[k]=e.target.type==='checkbox'?e.target.checked:e.target.value; save(); });
 $f.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ cur=+g.dataset.go; try{localStorage.setItem(KEY+'cur_'+D.id,cur)}catch(x){} return drawForm(); }
   const a=e.target.closest('[data-act]'); if(a&&a.dataset.act==='pdf'){ buildDoc(); window.print(); }
+  if(a&&(a.dataset.act==='pack'||a.dataset.act==='copy')){ const p=document.getElementById('pack'), msg=document.getElementById('packmsg'); p.value=packText(); p.style.display='block';
+    if(a.dataset.act==='copy'){ const done=()=>msg.textContent='복사됨 — AI 대화창에 붙여 넣을 것';
+      const old=()=>{ p.select(); try{ document.execCommand('copy'); done(); }catch(x){ msg.textContent='자동 복사 안 됨 — 글상자를 눌러 전체 선택 후 복사할 것'; } };
+      if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(p.value).then(done,old); else old(); } else msg.textContent='아래에 만들어짐'; }
   const s=e.target.closest('[data-act=start]'); });
 document.getElementById('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-pane]'); if(!b) return; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); $f.classList.toggle('hide',b.dataset.pane!=='form'); $d.classList.toggle('hide',b.dataset.pane!=='data'); });
 
@@ -221,7 +238,7 @@ function buildDoc(){ const a=(k)=>v(k)?`<div class="a">${esc(v(k))}</div>`:'<div
   <h2>4. 걸러낸 자료와 함정</h2>${q('쓰지 않은 자료')}<div class="a">${DATA.filter(([id])=>v('x_'+id)).map(([id,l])=>id==='p1985'?'1 항공사진':l).join(', ')||'(없음)'}</div>${q('이유')}${a('x_why')}${q('함정과 처리')}${a('x_trap')}
   <h2>5. AI 답 검토</h2>${a('ai_rev')}
   <h2>6. 판단 기준</h2><div class="a">${CRIT.filter((c,i)=>v('k_'+i)).join(', ')}${v('k_etc')?' · '+esc(v('k_etc')):''}</div>${q('이유')}${a('k_why')}
-  <h2>7. 권고 보고서</h2>${a('rep')}
+  <h2>7. 권고 보고서</h2>${REP.map(([k,t])=>q(t)+a(k)).join('')}
   <h2>8. 수업 전과 후</h2>${q('바뀐 것')}${a('pp_change')}${q('AI가 틀린 것')}${a('pp_ai')}${q('새로 보이게 된 것·아직 모르는 것')}${a('pp_new')}`; }
 
 /* 시작: 학번 입력 */
