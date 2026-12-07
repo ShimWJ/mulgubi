@@ -53,7 +53,7 @@ table.d{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:12px;bor
   .top,.wrap{display:none!important}#doc{display:block}
   #doc h1{font-size:17pt}#doc h2{font-size:12.5pt;margin:14pt 0 4pt;border-bottom:1px solid #999;padding-bottom:2pt}
   #doc .q{color:#555;font-size:9.5pt;margin-top:6pt}#doc .a{white-space:pre-wrap;margin:2pt 0 4pt}
-  #doc table{width:100%;border-collapse:collapse;font-size:9.5pt}#doc th,#doc td{border:1px solid #999;padding:3pt 4pt;text-align:left}
+  #doc table{width:99.5%;border-collapse:collapse;font-size:9.5pt;table-layout:fixed}#doc td{word-break:break-all}#doc th:last-child,#doc td:last-child{width:34%}#doc th,#doc td{border:1px solid #999;padding:3pt 4pt;text-align:left}
   #doc h2,#doc .q{break-after:avoid;page-break-after:avoid}#doc .a{orphans:3;widows:3}#doc tr{break-inside:avoid}
   #doc .empty{color:#c00}
   #doc .meta{font-size:9.5pt;color:#444}
@@ -151,8 +151,8 @@ const STEPS=[
  {t:'시작', f:()=>`<div class="kick">자연지리학 기말과제 · 개인 과제</div><h1>솔밭해변, 모래를 계속 사다 부을 것인가</h1><p style="margin:8px 0 0">이번 과제에서 나는 <b>마을 회의가 부른 해안 조사원</b>임. 항공사진과 측량 자료를 직접 재서 해변에 무슨 일이 일어나고 있는지 밝히고, 마을이 앞으로 10년 무엇을 할지 권고함.</p>
   <div class="box"><b>${esc(D.id)}</b> 학번의 자료가 만들어졌음. 수치는 학번마다 조금씩 다름 — 나만의 조사 자료임.<br>
   <label class="f">이름 <span class="hint">PDF에만 찍히고 어디로도 보내지 않음</span></label>${tx('name','이름')}</div>
-  <div class="note"><b>진행 방법</b><br>① 의뢰서를 읽고 ② 자료를 보기 전 생각을 적은 뒤 ③ 자료실(오른쪽, 휴대폰은 위쪽 "자료실" 탭)에서 직접 재고 비교함 ④ 마지막에 권고 보고서를 쓰고 ⑤ PDF로 저장해 LMS에 제출함.</div>
-  <div class="warn"><b>꼭 지킬 것</b><br>· <b>측정·비교·판단(3~7번)은 본인이 직접</b> 할 것. 직접 재 봐야 보이는 것이 있음.<br>· 권고 보고서(8번) 문장은 AI를 써도 됨. 단 반드시 읽고 내 판단과 맞게 고칠 것.<br>· 작성 내용은 이 브라우저에 자동 저장됨. 다른 기기·다른 브라우저로 옮기면 처음부터 다시 써야 함 → <b>PC 한 대에서 쓰기를 권장</b>. 브라우저 방문 기록 삭제·시크릿 창은 저장이 지워짐.<br>· 제출 마감: <b>12월 21일</b> (LMS).</div>`},
+  <div class="note"><b>진행 방법</b><br>① 의뢰서를 읽고 ② 자료를 보기 전 생각을 적은 뒤 ③ 자료실(오른쪽, 휴대폰은 위쪽 "자료실" 탭)에서 직접 재고 비교함 ④ 마지막에 권고 보고서를 쓰고 ⑤ PDF로 저장해 교육시스템에 제출함.</div>
+  <div class="warn"><b>꼭 지킬 것</b><br>· <b>측정·비교·판단(3~7번)은 본인이 직접</b> 할 것. 직접 재 봐야 보이는 것이 있음.<br>· 권고 보고서(8번) 문장은 AI를 써도 됨. 단 반드시 읽고 내 판단과 맞게 고칠 것.<br>· 작성 내용은 이 브라우저에 자동 저장됨. 다른 기기·다른 브라우저로 옮기면 처음부터 다시 써야 함 → <b>PC 한 대에서 쓰기를 권장</b>. 브라우저 방문 기록 삭제·시크릿 창은 저장이 지워짐.<br>· 제출 마감: <b>12월 21일</b> (교육시스템).</div>`},
  {t:'1 의뢰서', f:()=>`<div class="kick">1</div><h2>의뢰서</h2><div class="box">
   <b>솔밭 마을 회의 → 조사원에게</b><br><br>
   솔밭해변 모래사장이 해마다 좁아지는 중임. 2023년 태풍 가람 때는 해안도로 일부가 부서졌음.<br>
@@ -186,7 +186,7 @@ const STEPS=[
   <label class="f">그대로 쓰면 결론이 틀어지는 자료와 바로잡은 방법 <span class="hint">조사원이 자주 빠지는 실수. 어느 자료의 무엇이 왜 문제인지, 무엇과 대조해 어떻게 바로잡았는지</span></label>${ta('x_trap','','big')}`},
  {t:'6 AI 초안 감수', f:()=>`<div class="kick">6</div><h2>AI 조수의 초안 감수</h2><p class="hint">조사팀의 AI 조수가 이 자료(내 학번 값)를 통째로 읽고 쓴 초안임. 조사원으로서 감수할 것 — 맞는 곳은 두고, 틀린 곳은 내가 잰 값과 자료 번호로 짚을 것.</p>
   <div class="ai">${esc(aiText())}</div>
-  <label class="f">감수 의견 — 틀린 곳과 근거 <span class="hint">몇 군데인지는 알려 주지 않음</span></label>${ta('ai_rev','','big')}`},
+  <label class="f">감수 의견 — 틀린 곳과 근거</label>${ta('ai_rev','','big')}`},
  {t:'7 판단 기준', f:()=>`<div class="kick">7</div><h2>판단 기준</h2><p class="hint">결론을 쓰기 전에, 무엇을 가장 중요하게 볼지 먼저 정할 것 (1~2개).</p>
   ${CRIT.map((c,i)=>`<label class="chk"><input type="checkbox" data-k="k_${i}" ${v('k_'+i)?'checked':''}>${c}</label>`).join('')}
   <label class="f">기타 기준</label>${tx('k_etc')}
@@ -200,9 +200,9 @@ const STEPS=[
   <label class="f">2번 출발 전 가설과 비교해 무엇이 바뀌었나 (또는 굳어졌나), 그리고 무엇 때문인가</label>${ta('pp_change')}
   <label class="f">내가 실제로 AI를 쓰면서 AI가 틀리게 말한 것 하나 <span class="hint">무엇을 물었고, AI가 뭐라고 했고, 무엇과 대조해 틀렸음을 알았나. AI를 안 썼다면 그렇게 적을 것</span></label>${ta('pp_ai')}
   <label class="f">이 과제에서 가장 의외였던 발견, 아직 설명하지 못하겠는 것</label>${ta('pp_new')}`},
- {t:'PDF로 저장', f:()=>{ const miss=missing(); return `<div class="kick">마지막</div><h2>PDF로 저장해 LMS에 제출</h2>
+ {t:'PDF로 저장', f:()=>{ const miss=missing(); return `<div class="kick">마지막</div><h2>PDF로 저장해 교육시스템에 제출</h2>
   ${miss.length?`<div class="err"><b>비어 있는 칸</b><br>${miss.map(m=>'· '+m).join('<br>')}</div>`:'<div class="note">모든 칸이 채워졌음.</div>'}
-  <div class="box">① 아래 버튼을 누름 → ② 인쇄 창에서 대상(프린터)을 <b>"PDF로 저장"</b>으로 고름 → ③ 저장한 PDF를 LMS 과제란에 올림.<br><span class="hint">휴대폰은 공유 → 인쇄 → PDF. 저장한 PDF를 열어 내용이 다 들어갔는지 꼭 확인할 것.</span></div>
+  <div class="box">① 아래 버튼을 누름 → ② 인쇄 창에서 대상(프린터)을 <b>"PDF로 저장"</b>으로 고름 → ③ 저장한 PDF를 교육시스템 과제란에 올림.<br><span class="hint">파일 이름은 <b>학번_이름_기말과제</b>로 자동으로 정해짐(크롬·엣지). 다른 이름이 나오면 저장할 때 직접 고칠 것. 인쇄 창의 "머리글과 바닥글"은 꺼도 됨.<br>휴대폰은 공유 → 인쇄 → PDF. 저장한 PDF를 열어 내용이 다 들어갔는지 꼭 확인할 것.</span></div>
   <div class="nav"><button class="btn" data-act="pdf">PDF로 저장 (인쇄 창 열기)</button></div>`; }}
 ];
 function missing(){ const m=[];
@@ -220,7 +220,8 @@ function drawForm(){
 $f.addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k) return; A[k]=e.target.type==='checkbox'?e.target.checked:e.target.value; save(); });
 $f.addEventListener('change',e=>{ const k=e.target.dataset.k; if(!k) return; A[k]=e.target.type==='checkbox'?e.target.checked:e.target.value; save(); });
 $f.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g){ cur=+g.dataset.go; try{localStorage.setItem(KEY+'cur_'+D.id,cur)}catch(x){} return drawForm(); }
-  const a=e.target.closest('[data-act]'); if(a&&a.dataset.act==='pdf'){ buildDoc(); window.print(); }
+  const a=e.target.closest('[data-act]'); if(a&&a.dataset.act==='pdf'){ buildDoc(); const old=document.title, clean=x=>String(x||'').replace(/[\/:*?"<>|]/g,'').replace(/\s+/g,'').trim();
+    document.title=`${clean(D.id)}_${clean(v('name'))||'이름'}_기말과제`; window.onafterprint=()=>{ document.title=old; }; window.print(); setTimeout(()=>{ document.title=old; },1500); }
   if(a&&(a.dataset.act==='pack'||a.dataset.act==='copy')){ const p=document.getElementById('pack'), msg=document.getElementById('packmsg'); p.value=packText(); p.style.display='block';
     if(a.dataset.act==='copy'){ const done=()=>msg.textContent='복사됨 — AI 대화창에 붙여 넣을 것';
       const old=()=>{ p.select(); try{ document.execCommand('copy'); done(); }catch(x){ msg.textContent='자동 복사 안 됨 — 글상자를 눌러 전체 선택 후 복사할 것'; } };
@@ -238,7 +239,7 @@ function buildDoc(){ const a=(k)=>v(k)?`<div class="a">${esc(v(k))}</div>`:'<div
   <h2>3. 비교</h2>${['방파제·댐 전후 침식 속도','양빈 효과 기간과 10년 비용','태풍 직후 감소와 장기 추세','모래골해변 돌제 전후'].map((t,i)=>`<div class="q"><b>${i+1}) ${t}</b></div>${q('값')}${a('c'+(i+1)+'_v')}${q('출처')}${a('c'+(i+1)+'_src')}${q('해석')}${a('c'+(i+1)+'_i')}`).join('')}
   <h2>4. 자료 고르기</h2>${q('쓰지 않은 자료')}<div class="a">${DATA.filter(([id])=>v('x_'+id)).map(([id,l])=>id==='p1985'?'1 항공사진':l).join(', ')||'(없음)'}</div>${q('이유')}${a('x_why')}${q('바로잡은 자료와 방법')}${a('x_trap')}
   <h2>5. AI 초안 감수</h2>${a('ai_rev')}
-  <h2>6. 판단 기준</h2><div class="a">${CRIT.filter((c,i)=>v('k_'+i)).join(', ')}${v('k_etc')?' · '+esc(v('k_etc')):''}</div>${q('이유')}${a('k_why')}
+  <h2>6. 판단 기준</h2><div class="a">${[...CRIT.filter((c,i)=>v('k_'+i)),v('k_etc')?esc(v('k_etc')):''].filter(Boolean).join(', ')||'<span class="empty">(비어 있음)</span>'}</div>${q('이유')}${a('k_why')}
   <h2>7. 권고 보고서</h2>${REP.map(([k,t])=>q(t)+a(k)).join('')}
   <h2>8. 수업 전과 후</h2>${q('바뀐 것')}${a('pp_change')}${q('AI가 틀린 것')}${a('pp_ai')}${q('가장 의외였던 발견·아직 모르는 것')}${a('pp_new')}`; }
 
